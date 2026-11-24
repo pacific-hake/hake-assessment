@@ -130,6 +130,7 @@ write_wtatage_file(
   ),
   maturity = maturity_estimates_df |>
     dplyr::filter(doy == 278, year <= current_yr - 2) |>
+    # average maturity-at-age across years
     dplyr::summarize(p_mature = mean(p_mature), .by = c(age)) |>
     dplyr::pull(p_mature)
 )
@@ -141,8 +142,6 @@ weight_at_age <- r4ss::SS_readwtatage(
 inputs[["wtatage"]] <- update_ss3_maturity(
   maturity = maturity_estimates_df |>
     dplyr::filter(
-      model == "Spatial + temperature",
-      !is.na(p_mature),
       year <= current_yr - 2,
       doy == 278
     ),
@@ -290,8 +289,6 @@ weight_at_age <- r4ss::SS_readwtatage(
 inputs[["wtatage"]] <- update_ss3_maturity(
   maturity = maturity_estimates_df |>
     dplyr::filter(
-      model == "Spatial + temperature",
-      !is.na(p_mature),
       doy == 278
     ),
   weight_at_age = weight_at_age
