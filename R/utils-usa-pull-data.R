@@ -84,8 +84,8 @@ usa_pull_data <- function(
   password_file,
   start_year = 1900,
   end_year = get_data_yr(),
-  save_dir = fs::path(here::here(), "data-tables")) {
-
+  save_dir = fs::path(here::here(), "data-tables")
+) {
   # File management
   sql_dir <- system.file("extdata", "sql", package = "hake")
   info <- usa_get_passwords(password_file = password_file)
@@ -114,7 +114,8 @@ usa_pull_data <- function(
     db = "NORPAC",
     uid = info[["username"]][["NORPAC"]],
     pw = info[["password"]][["NORPAC"]],
-    start = start_year, end = end_year
+    start = start_year,
+    end = end_year
   )
   localsave(ncatch, "ncatch", save_dir)
 
@@ -168,7 +169,6 @@ usa_pull_data <- function(
   localsave(nages, "nages", save_dir)
 
   # PacFIN catches
-  # TODO: Determine if XXX fleet (foreign catch?) should be removed
   pcatch <- usa_query_database(
     queryFilename = fs::path(sql_dir, "pcatch.sql"),
     db = "PACFIN",
@@ -179,71 +179,26 @@ usa_pull_data <- function(
     end = end_year
   ) |>
     dplyr::mutate(
-      Date = as.Date(LANDING_DATE),
-      month = f_date(Date, "%m"),
-      # Entries are LE, OA, R, TI, and XX where R is research
-      sector = ifelse(grepl("^R", FLEET), "USresearch", "USshore")
+      year = LANDING_YEAR,
+      month = LANDING_MONTH,
+      # LE: limited entry, OA: Open Access, R: Research, TI: Tribal, and
+      # XX are entries from 1981-1993 where there were no designations
+      sector = ifelse(grepl("^R", FLEET_CODE), "USresearch", "USshore")
     ) |>
-    dplyr::rename(year = YEAR) |>
-    dplyr::select(-LANDING_DATE) |>
-    dplyr::arrange(Date)
+    dplyr::select(AGENCY_CODE, year, month, sector, RMT, VESSEL_ID, FLEET_CODE)
   localsave(pcatch, "pcatch", save_dir)
 
   # PACFIN age and weight data
   page <- usa_query_database(
-    queryFilename = dir(
-      path = sql_dir,
-      pattern = "pacfin_comprehensive_bds",
-      full.names = TRUE
-    ),
+    queryFilename = "pacfin-bds",
     db = "PACFIN",
     uid = info[["username"]][["PacFIN"]],
     pw = info[["password"]][["PacFIN"]],
-    sp = "PWHT",
-    start = start_year,
-    end = end_year
+    sp = "PWHT"
   ) |>
-    dplyr::mutate(
-      # Convert weight to g
-      FISH_WEIGHT = FISH_WEIGHT * ifelse(
-        test = FISH_WEIGHT_UNITS %in% c("LBS", "P"),
-        yes = pound_to_gram,
-        no = 1
-      ),
-      FISH_WEIGHT = ifelse(FISH_WEIGHT == 0, NA, FISH_WEIGHT),
-      FISH_LENGTH = FISH_LENGTH * ifelse(
-        test = FISH_LENGTH_UNITS %in% c("CM"),
-        yes = 10,
-        no = 1
-      ),
-      FISH_WEIGHT_UNITS = ifelse(
-        test = FISH_WEIGHT_UNITS %in% c("LBS", "P"),
-        yes = "G",
-        no = FISH_WEIGHT_UNITS
-      ),
-      FISH_LENGTH_UNITS = ifelse(
-        test = FISH_LENGTH_UNITS == "CM",
-        yes = "MM",
-        no = FISH_LENGTH_UNITS
-      )
-    )
+    dplyr::filter((SAMPLE_YEAR >= start_year & SAMPLE_YEAR <= end_year))
   localsave(page, "page", save_dir)
 
-  # PACFIN species data
-  pspec <- usa_query_database(
-    queryFilename = fs::path(sql_dir, "pspec.sql"),
-    db = "PACFIN",
-    uid = info[["username"]][["PacFIN"]],
-    pw = info[["password"]][["PacFIN"]],
-    sp = "PWHT",
-    start = start_year,
-    end = end_year
-  )
-  if (NCOL(pspec) != 1) {
-    pspec <- pspec[!duplicated(pspec[, "YEAR"]), ]
-  }
-  localsave(pspec, "pspec", save_dir)
- 
   # Return the environment
   e1 <- new.env()
   assign("nages", nages, envir = e1)
@@ -251,6 +206,5 @@ usa_pull_data <- function(
   assign("ncatch", ncatch, envir = e1)
   assign("pcatch", pcatch, envir = e1)
   assign("page", page, envir = e1)
-  assign("pspec", pspec, envir = e1)
   invisible(e1)
 }
