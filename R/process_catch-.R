@@ -95,23 +95,9 @@ process_catch_norpac <- function(
   nyears = 5,
   savedir = hakedata_wd()
 ) {
-  # Setup the environment
-  args <- list(
-    width = 6.5,
-    height = 4.5,
-    pointsize = 10,
-    units = "in",
-    res = 600
-  )
   oldop <- options()$warn
   options(warn = -1)
   on.exit(options(warn = oldop), add = TRUE)
-
-  # File management
-  fs::dir_create(
-    path = fs::path(savedir, "Figures"),
-    recurse = TRUE
-  )
 
   out_ncatch <- ncatch |>
     dplyr::mutate(
@@ -132,7 +118,7 @@ process_catch_norpac <- function(
       # ByCatch (kg)
       ByCatch = OFFICIAL_TOTAL_CATCHkg - EXTRAPOLATED_WEIGHT
     ) |>
-    dplyr::filter(!is.na(year), year > 2007) |>
+    dplyr::filter(!is.na(year)) |>
     dplyr::group_by(year, month, SPECIES == species_norpac, VESSEL_TYPE) |>
     dplyr::mutate(
       bycatchrate = sum(ifelse(sampled == 1, ByCatch, 0), na.rm = TRUE) /
@@ -152,13 +138,17 @@ process_catch_norpac <- function(
     ) |>
     dplyr::ungroup()
 
+  # Filter down the data to 2008+ because the early data have a large number of
+  # groupings where confidentiality is not met and this function runs for a
+  # VERY long time.
+  filter_out_ncatch <- out_ncatch |> dplyr::filter(year > 2007)
   # Find monthly rate for un-sampled tows and multiply times OFFICIAL_CATCH
   # to get the amount of hake in the tow based on average bycatch rate
   # bycatch rates are VESSEL_TYPE specific as of 2019 assessment
   # Shift month by 1 if there are not three vessels in a grouping
-  test <- calculate_is_confidential(out_ncatch)[1, ]
+  test <- calculate_is_confidential(filter_out_ncatch)[1, ]
   while (NROW(test) >= 1) {
-    out_ncatch <- out_ncatch |>
+    filter_out_ncatch <- filter_out_ncatch |>
       dplyr::mutate(
         month = ifelse(
           year %in%
@@ -170,7 +160,7 @@ process_catch_norpac <- function(
         ),
         month = ifelse(month < 5, 5, month)
       )
-    test <- calculate_is_confidential(out_ncatch)
+    test <- calculate_is_confidential(filter_out_ncatch)
     if (NROW(test) == 0) {
       break
     } else {
@@ -179,7 +169,7 @@ process_catch_norpac <- function(
   }
 
   # Get monthly summaries by at-sea fleet to save to *catch-by-month.csv files
-  monthly_sum <- out_ncatch |>
+  monthly_sum <- filter_out_ncatch |>
     dplyr::filter(SPECIES == species_norpac) |>
     dplyr::group_by(Sector, vesseltype, month, year) |>
     dplyr::summarize(catch = sum(catch, na.rm = TRUE)) |>
