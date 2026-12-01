@@ -12,7 +12,7 @@ create_data_hake("assess_changes_fn", "assessment-changes.csv")
 create_data_hake("ovary_samples_fn", "ovary-samples.csv")
 create_data_hake("maturity_samples_fn", "maturity-samples.csv")
 create_data_hake("maturity_estimates_fn", "maturity-ogives.csv")
-create_data_hake("weight_age_sample_sizes_fn","wtatage-all-samplesize.csv")
+create_data_hake("weight_age_sample_sizes_fn", "wtatage-all-samplesize.csv")
 create_data_hake("weight_age_estimates_fn", "weight-at-age-ogives.csv")
 
 # Natural mortality
@@ -37,7 +37,10 @@ create_data_hake("us_ss_catch_by_month_fn", "us-shore-catch-by-month.csv")
 create_data_hake("us_cp_catch_by_month_fn", "us-cp-catch-by-month.csv")
 create_data_hake("us_ms_catch_by_month_fn", "us-ms-catch-by-month.csv")
 create_data_hake("us_ti_ct_by_month_fn", "us-ti-catch-by-month.csv")
-create_data_hake("us_research_catch_by_month_fn", "us-research-catch-by-month.csv")
+create_data_hake(
+  "us_research_catch_by_month_fn",
+  "us-research-catch-by-month.csv"
+)
 create_data_hake("landings_tac_fn", "landings-tac-history.csv")
 create_data_hake("further_tac_details_fn", "further-tac-details.csv")
 create_data_hake("catch_targets_biomass_fn", "catch-targets-biomass.csv")
@@ -51,6 +54,7 @@ create_data_hake("survey_waa_fn", "survey-weight-at-age.csv")
 create_data_hake("kriging_pars_fn", "kriging-parameters.csv")
 create_data_hake("survey_history_fn", "survey-history.csv")
 create_data_hake("survey_by_country_fn", "survey-by-country.csv")
+create_data_haek("survey_net_correction_fn", "survey-net-correction.csv")
 
 # Depth data ----
 create_data_hake("can_ft_bottom_depth_fn", "depth-can-ft-bottom.csv")
@@ -70,4 +74,3 @@ create_data_hake("can_landings_dr", "/srv/hake/other/landings/canada")
 
 create_data_hake("can_sample_data_rds_fn", "sample-data.rds")
 create_data_hake("can_depths_rds_fn", "depths-fishing-events.rds")
-
