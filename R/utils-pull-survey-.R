@@ -53,7 +53,7 @@ pull_survey_age_proportions <- function(
   # Get age 1 - 20 subtotals
   abundance <- unlist(
     ages[
-      grepl("Subtotal", ages$"0"),
+      grepl("Subtotal", ages$"0.0"),
       grepl("^[1-9]+", colnames(ages))
     ],
     use.names = FALSE
