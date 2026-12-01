@@ -1,11 +1,10 @@
 #' Process age data from the Pacific Hake U.S. at-sea fishery
 #'
-#' @param atsea.ages An R object with NORPAC ages. The default value is `NULL`,
+#' @param atsea_ages An R object with NORPAC ages. The default value is `NULL`,
 #'   where the object will be read from a saved object within a directory called
 #'   extractedData.
-#' @param ncatch An R object of NORPAC catches. The default value is loaded from
-#'   the disk using [get_local()]. Otherwise, the R object is typically stored
-#'   in the `hakedata` environment.
+#' @param processed_ncatch An R object of NORPAC catches that have been prcessed using the
+#'   process_catch_norpac() function.
 #' @param years A vector of integers specifying the years of data that you wish
 #'   to process. Typically all years prior to 2008 are left static despite
 #'   updates to the data.
@@ -22,9 +21,9 @@
 #' @author Kelli F. Johnson
 #'
 process_age_sea <- function(
-  atsea.ages = get_local(file = "nages.Rdat"),
-  ncatch = get_local(file = "ncatch.Rdat"),
-  years = 2008:hake::get_data_yr(),
+  processed_ncatch,
+  atsea_ages = get_local(file = "nages.Rdat"),
+  years = 1991:hake::get_data_yr(),
   ages = 1:15,
   files = fs::path(
     hakedata_wd(),
@@ -34,13 +33,12 @@ process_age_sea <- function(
 ) {
   # Output raw ages
   raw_ages <- dplyr::filter(
-    atsea.ages,
+    atsea_ages,
     Year %in% years,
     !is.na(AGE)
   ) |>
     dplyr::left_join(
-      y = ncatch |>
-        dplyr::filter(SPECIES == species_norpac) |>
+      y = processed_ncatch |>
         dplyr::select(HAULJOIN, HAUL, vesseltype),
       by = c(HAUL_JOIN = "HAULJOIN", HAUL_OFFLOAD = "HAUL")
     ) |>
@@ -72,7 +70,7 @@ process_age_sea <- function(
       )
     )
 
-  samples <- atsea.ages |>
+  samples <- atsea_ages |>
     dplyr::filter(Year %in% hake::get_data_yr()) |>
     dplyr::group_by(Year, Month) |>
     dplyr::summarise(
@@ -90,21 +88,20 @@ process_age_sea <- function(
   processed <- purrr::map(
     .x = ifelse(test = grepl("ms", files), yes = 2, no = 1),
     .f = ~ process_atsea_year(
-      dat = atsea.ages,
-      ncatch = ncatch %>%
-        dplyr::filter(SPECIES == species_norpac),
-      minAge = 1,
-      maxAge = 15,
-      vesselType = .x,
-      in.pctl = 0.95
-    ) %>%
+      atsea_ages = atsea_ages,
+      processed_ncatch = processed_ncatch,
+      ages = 1:15,
+      vessel_type = .x,
+      max_expansion = 0.95
+    ) |>
       tidyr::pivot_wider(
         id_cols = year,
-        names_from = AGE,
+        names_from = age,
         values_from = comp,
         unused_fn = max
-      ) %>%
-      dplyr::relocate(`num_fish`, `num_samples`, .after = year)
+      ) |>
+      dplyr::relocate(`num_fish`, `num_samples`, .after = year) |>
+      dplyr::arrange(year)
   )
   purrr::walk2(
     .x = processed,
@@ -297,45 +294,47 @@ process_age_shore <- function(
   )
   return(afs)
 }
-
-############################################################################
-# atseaComp.yr.r
-#
-# Expand and summarize the size- or age-compositions for the hake at-sea fishery.
-#
-# first written by Andi Stephens, August 2010
-# updated by Allan Hicks, December 2015
-#### Fixed a few things and use new extraction from database after it changed
-#### Assumes extraction is from SQUASH table from NORPAC database
-#
-# Filters the at-sea biological data,
-# expands it by tow,
-# then summarizes the composition.
-#
-# This is a wrapper function that calls other functions
-#
-# Input:
-#    a dataframe from an extraction from the NORPAC database SQUASH table
-#    Specific columns must be provided:
-###      CRUISE, HAUL_OFFLOAD, LENGTH, AGE, WEIGHT, SEX, Year
-###      FREQUENCY if doing length comps
-###   Assumes that only one species is present in both dat and ncatch
-#
-# Arguments:
-#    in.pctl       Threshhold quantile for expansion factors.  Default:  0.95.
-#    in.filename   Data file.
-#    out.filename  Results file.
-#    rpt.filename  Report file.
+#' Expand and summarize the size- or age-compositions for the hake at-sea fishery.
+#'
+#' @param atsea_ages An R object with NORPAC ages. The default value is `NULL`,
+#'   where the object will be read from a saved object within a directory called
+#'   extractedData.
+#' @param processed_ncatch An R object of NORPAC catches that have been prcessed using the
+#'   process_catch_norpac() function.
+#' @param ages A vector of ages to be included in the composition data.
+#' The default is to include ages from one to fifteen.
+#' @param vessel_type A numerical vector of vessel type to retain and expand in the data.
+#'   This matches to the VESSEL_TYPE column in the processed_ncatch dataframe.
+#'   The vessel_type of 1 are catcher-processor vessels and 2 are motherships.
+#' @param max_expansion The maximum expansion factor (either a number or a quantile)
+#'   for building expansions. Typically, the default is 0.95.
+#' @return A dataframe of expanded age compositions
+#' @export
+#' @author Kelli F. Johnson, Chantel Wetzel, Allan Hicks
+#'
 #' @import stats
 process_atsea_year <- function(
-  dat,
-  ncatch,
-  minAge = 1,
-  maxAge = 15,
-  vesselType = c(1, 2),
-  in.pctl = 0.95
+  atsea_ages,
+  processed_ncatch,
+  ages = 1:15,
+  vessel_type = c(1, 2),
+  max_expansion = 0.95
 ) {
-  stopifnot(length(unique(ncatch[["SPECIES"]])) == 1)
+  stopifnot(length(unique(processed_ncatch[["SPECIES"]])) == 1)
+
+  capValues <- function(DataCol, maxVal = 0.95) {
+    if (maxVal > 1) {
+      max.val <- maxVal
+    } else {
+      max.val <- stats::quantile(DataCol, maxVal, na.rm = T)
+    }
+    DataCol[DataCol > max.val] <- max.val
+    return(DataCol)
+  }
+
+  minAge <- min(ages)
+  maxAge <- max(ages)
+
   # Create some variables
   # Create trip, haul identifiers; use HAUL_JOIN b/c CRUISE is not unique to a
   # single trip but rather an observer deployment
@@ -343,10 +342,14 @@ process_atsea_year <- function(
   # from NORPAC (ncatch) link ncatch hauls to dat hauls EXTRAPOLATED_WEIGHT is
   # the weight of hake in the haul
   # subset by vessel_type if desired
-  colname_haul <- grep("HAUL[_]{0,1}JOIN", colnames(ncatch), value = TRUE)
+  colname_haul <- grep(
+    "HAUL[_]{0,1}JOIN",
+    colnames(processed_ncatch),
+    value = TRUE
+  )
   # joining the catch data filter down the data to only years where catch
   # estimates are available (starts in 1991)
-  dat_joined <- dat |>
+  data_joined <- atsea_ages |>
     dplyr::mutate(
       SEX = "U",
       AGE = ifelse(AGE < 0, NA_integer_, AGE)
@@ -354,23 +357,26 @@ process_atsea_year <- function(
     dplyr::filter(!is.na(AGE)) |>
     dplyr::left_join(
       y = dplyr::select(
-        .data = ncatch,
+        .data = processed_ncatch,
         dplyr::matches("EXTRAPOLATED|VESSEL_TYPE|HAUL[_]{0,1}JOIN|HAUL$")
       ),
       by = c(HAUL_JOIN = colname_haul, HAUL_OFFLOAD = "HAUL")
     ) |>
-    dplyr::filter(VESSEL_TYPE %in% vesselType)
-  if (NROW(dat_joined) == 0) {
-    return(NULL)
+    dplyr::filter(VESSEL_TYPE %in% vessel_type)
+
+  if (NROW(data_joined) == 0) {
+    cli::cli_abort(
+      "There were no matching records between the atsea_ages and processed_ncatch."
+    )
   }
 
   # calculate sample weight by summing weights first, fill in missing weights
   # with median of weight-at-length or -age do this by month first, if still
   # missing weights, do it by year.
   # Calculate lm before filling with means
-  max_age <- max(dat_joined[["AGE"]], na.rm = TRUE)
-  lm_results <- lm(WEIGHT ~ Year + AGE, data = dat_joined)
-  newdata <- tidyr::expand(dat_joined, Year, AGE)
+  max_age <- max(data_joined[["AGE"]], na.rm = TRUE)
+  lm_results <- lm(WEIGHT ~ Year + AGE, data = data_joined)
+  newdata <- tidyr::expand(data_joined, Year, AGE)
   lm_predict <- cbind(
     newdata,
     WEIGHT = predict(
@@ -379,7 +385,7 @@ process_atsea_year <- function(
     )
   )
   # Fill with age-specific weight-at-age means for Month, then Year
-  data_weights <- dat_joined |>
+  data_weights <- data_joined |>
     dplyr::group_by(AGE, Year, Month) |>
     dplyr::mutate(
       WEIGHT = tidyr::replace_na(WEIGHT, mean(WEIGHT, na.rm = TRUE)),
@@ -395,33 +401,62 @@ process_atsea_year <- function(
   # piece of code does not change anything
   data_weights[["WEIGHT"]][is.na(data_weights[["WEIGHT"]])] <-
     dplyr::left_join(
-      dat[is.na(data_weights[["WEIGHT"]]), ],
+      data_weights[is.na(data_weights[["WEIGHT"]]), ],
       lm_predict,
       by = c("Year", "AGE")
     )[["WEIGHT.y"]]
 
   # Expansion factor
-  # Sum up weight per group
+  # Sum up weight per group - the WEIGHT column is in kg
+  # The EXTRAPOLATED_WEIGHT in the catch data is in kg
   # Fill in missing values with median
-  data_with_expansions <- data_weights %>%
+  data_with_expansions <- data_weights |>
+    # fill in missing extrapolated weights:
+    dplyr::group_by(Year, Month, VESSEL_TYPE) |>
+    dplyr::mutate(
+      median_extrapolated_weight = median(EXTRAPOLATED_WEIGHT, na.rm = TRUE),
+      haul_weight_filled = dplyr::if_else(
+        is.na(EXTRAPOLATED_WEIGHT),
+        median_extrapolated_weight,
+        EXTRAPOLATED_WEIGHT
+      )
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::group_by(Year, VESSEL_TYPE) |>
+    dplyr::mutate(
+      median_extrapolated_weight = median(EXTRAPOLATED_WEIGHT, na.rm = TRUE),
+      haul_weight_filled = dplyr::if_else(
+        is.na(haul_weight_filled),
+        median_extrapolated_weight,
+        haul_weight_filled
+      )
+    ) |>
+    dplyr::ungroup() |>
     dplyr::group_by(Year, HAUL_JOIN, HAUL_OFFLOAD) |>
     dplyr::mutate(
-      sampWt = sum(WEIGHT),
-      expFactor = EXTRAPOLATED_WEIGHT / sampWt
+      sample_weight = sum(WEIGHT),
+      expFactor_1 = haul_weight_filled / sample_weight
     ) |>
     dplyr::ungroup() |>
-    dplyr::group_by(Year) |>
+    #dplyr::group_by(Year, VESSEL_TYPE) |>
+    #dplyr::mutate(
+    #  catch_weight_year = sum(haul_weight_filled),
+    #  sample_weight_year = sum(WEIGHT),
+    #  expFactor_2 = catch_weight_year / sample_weight_year
+    #) |>
+    #dplyr::ungroup() |>
     dplyr::mutate(
-      pctl = quantile(expFactor, in.pctl, na.rm = TRUE),
-      medExpFact = median(expFactor, na.rm = TRUE)
-    ) |>
-    dplyr::ungroup() |>
-    dplyr::mutate(
-      expFactor = ifelse(is.na(expFactor), medExpFact, expFactor),
-      expFactor = ifelse(expFactor > pctl, pctl, expFactor),
       age = ifelse(AGE < minAge, minAge, AGE),
       age = ifelse(AGE > maxAge, maxAge, AGE)
     )
+
+  # Not applying the second stage expansion since the output data are by
+  # vessel type and the combining of all the age proportion (U.S and Canada)
+  # is done when the data are brought all together
+  data_with_expansions[["expFactor"]] <- capValues(
+    DataCol = data_with_expansions[["expFactor_1"]],
+    maxVal = max_expansion
+  )
 
   # Output comp data
   out <- dplyr::full_join(
