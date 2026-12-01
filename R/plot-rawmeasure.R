@@ -15,11 +15,13 @@
 #' @import ggplot2
 #' @author Kelli F. Johnson
 #'
-plot_raw_age <- function(atsea.ages = get_local("nages.Rdat"),
-                         page = get_local("page.Rdat"),
-                         years = as.numeric(format(Sys.time(), "%Y")) - 0:4,
-                         xlim_weight = c(0, 3),
-                         xlim_length = c(0, 70)) {
+plot_raw_age <- function(
+  atsea.ages = get_local("nages.Rdat"),
+  page = get_local("page.Rdat"),
+  years = as.numeric(format(Sys.time(), "%Y")) - 0:4,
+  xlim_weight = c(0, 3),
+  xlim_length = c(0, 70)
+) {
   gg <- ggplot(
     dplyr::filter(atsea.ages, Year %in% years),
     aes(group = factor(.data[["Year"]]), na.rm = TRUE)
@@ -33,7 +35,8 @@ plot_raw_age <- function(atsea.ages = get_local("nages.Rdat"),
     geom_line(
       stat = "density",
       aes(
-        x = .data[["LENGTH"]], y = after_stat(scaled),
+        x = .data[["LENGTH"]],
+        y = after_stat(scaled),
         col = factor(.data[["Year"]])
       )
     ) +
@@ -43,53 +46,96 @@ plot_raw_age <- function(atsea.ages = get_local("nages.Rdat"),
     geom_line(
       stat = "density",
       aes(
-        x = .data[["WEIGHT"]], y = after_stat(scaled),
+        x = .data[["WEIGHT"]],
+        y = after_stat(scaled),
         col = factor(.data[["Year"]])
       )
     ) +
     xlim(xlim_weight) +
     xlab("Weight (kg)")
-
-  gg <- ggplot(
-    page[page$SAMPLE_YEAR %in% years, ],
-    aes(group = factor(.data[["SAMPLE_YEAR"]]), na.rm = TRUE)
-  ) +
-    ylab("Shoreside") +
-    labs(col = "Year") +
-    plot_theme() +
-    theme(legend.position = c(0.85, 0.55)) +
-    scale_color_manual(values = plot_colour(n = length(years)))
   g3 <- gg +
     geom_line(
       stat = "density",
       aes(
-        x = .data[["FISH_LENGTH"]] / 10, y = after_stat(scaled),
-        col = factor(.data[["SAMPLE_YEAR"]])
+        x = .data[["AGE"]],
+        y = after_stat(scaled),
+        col = factor(.data[["Year"]])
       )
     ) +
-    xlim(xlim_length) +
-    xlab("Length (cm)")
+    xlim(c(0, 20)) +
+    xlab("Age (years)")
+
+  page_cleaned <- pacfintools::cleanPacFIN(
+    Pdata = page,
+    # the older code kept S (special) samples as well (n = 285)
+    keep_sample_type = c("M", "C"),
+    keep_sample_method = "R",
+    keep_age_method = c("B", "BB", "S", "M", "U", ""),
+    # The older code also kept HKL (n = 133) and NET (n = 1)
+    keep_gears = c("TWL", "MID"),
+    clean = TRUE,
+    verbose = FALSE
+  )
+
+  gg <- ggplot(
+    page_cleaned[page_cleaned$year %in% years, ],
+    aes(group = factor(.data[["year"]]), na.rm = TRUE)
+  ) +
+    ylab("Shoreside") +
+    labs(col = "Year") +
+    plot_theme() +
+    theme(legend.position = c(0.90, 0.55)) +
+    scale_color_manual(values = plot_colour(n = length(years)))
   g4 <- gg +
     geom_line(
       stat = "density",
       aes(
-        x = .data[["FISH_WEIGHT"]] / 1000, y = after_stat(scaled),
-        col = factor(.data[["SAMPLE_YEAR"]])
+        x = .data[["lengthcm"]],
+        y = after_stat(scaled),
+        col = factor(.data[["year"]])
+      )
+    ) +
+    xlim(xlim_length) +
+    xlab("Length (cm)")
+  g5 <- gg +
+    geom_line(
+      stat = "density",
+      aes(
+        x = .data[["weightkg"]],
+        y = after_stat(scaled),
+        col = factor(.data[["year"]])
       )
     ) +
     xlim(xlim_weight) +
     xlab("Weight (kg)")
+  g6 <- gg +
+    geom_line(
+      stat = "density",
+      aes(
+        x = .data[["Age"]],
+        y = after_stat(scaled),
+        col = factor(.data[["year"]])
+      )
+    ) +
+    xlim(c(0, 20)) +
+    xlab("Age (years)")
 
   ignore <- mapply(
     ggplot2::ggsave,
     filename = file.path(
-      hakedata_wd(), "Figures",
+      hakedata_wd(),
+      "Figures",
       c(
-        "raw_length_AtSea.png", "raw_weight_AtSea.png",
-        "raw_length_shore.png", "raw_weight_shore.png"
+        "raw_length_AtSea.png",
+        "raw_weight_AtSea.png",
+        "raw_age_AtSea.png",
+        "raw_length_shore.png",
+        "raw_weight_shore.png",
+        "raw_age_shore.png"
       )
     ),
-    plot = list(g1, g2, g3, g4),
+    bg = "white",
+    plot = list(g1, g2, g3, g4, g5, g6),
     MoreArgs = list(width = 7, height = 2.5)
   )
 }
