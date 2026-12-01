@@ -22,7 +22,7 @@ process_database <- function() {
   process_catch_pacfin()
 
   # Age composition
-  age_norpac <- process_age_sea(ncatch = processed_catch_norpac)
+  age_norpac <- process_age_sea(processed_ncatch = processed_catch_norpac)
   age_shore <- process_age_shore()
   plot_raw_age()
 }
