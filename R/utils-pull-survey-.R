@@ -20,6 +20,7 @@
 #'   The default is to print the options for `digits` stored in your R session.
 #' @param dir The directory that stores the age-composition data that have been
 #'   extrapolated. Default is `"G:/Shared drives/NMFS NWC FRAM FEAT and JTC/assessment age proportions"`.
+#' @param model_name Folder name for the age proportions. The default is `"Selectivity model"`
 #' @export
 #' @examples
 #' proportions <- pull_survey_age_proportions(
@@ -30,10 +31,13 @@
 pull_survey_age_proportions <- function(
   year = hake::get_data_yr(),
   round = options()$digits,
-  dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/assessment age proportions"
+  model_name = "Selectivity model",
+  dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPop/Net Selectivity Correction"
 ) {
   # Read file from the shared google drive
-  the_file <- glue::glue("{dir}/{year}/kriged_len_age_abundance_table.xlsx")
+  the_file <- glue::glue(
+    "{dir}/{year}/{model_name}/kriged_len_age_abundance_table.xlsx"
+  )
   if (!fs::file_exists(the_file)) {
     cli::cli_alert_warning(c(
       "The file {the_file} does not exist, it is probably a non-survey year."

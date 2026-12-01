@@ -7,7 +7,9 @@
 pull_survey_age_proportions(
   year = hake::get_data_yr(),
   round = options()$digits,
-  dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/assessment age proportions"
+  model_name = "Selectivity model",
+  dir =
+    "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPop/Net Selectivity Correction/"
 )
 }
 \arguments{
@@ -16,6 +18,8 @@ The default uses \code{\link[=get_data_yr]{get_data_yr()}} to get the current ye
 
 \item{round}{An integer specifying how many digits should be printed.
 The default is to print the options for \code{digits} stored in your R session.}
+
+\item{model_name}{Folder name for the age proportions. The default is \code{"Selectivity model"}}
 
 \item{dir}{The directory that stores the age-composition data that have been
 extrapolated. Default is \code{"G:/Shared drives/NMFS NWC FRAM FEAT and JTC/assessment age proportions"}.}
