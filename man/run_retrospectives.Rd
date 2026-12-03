@@ -42,7 +42,7 @@ Runs retrospectives for the given model and for the vector of years given
 This will:
 \enumerate{
 \item Create a directory with the name found in the package data  variable
-\link{retrospectives_path} directory in the same directory that the model
+\code{retrospectives_path}directory in the same directory that the model
 resides in
 \item Create subdirectories for each retrospective year
 \item Copy all SS3 model input files into each directory

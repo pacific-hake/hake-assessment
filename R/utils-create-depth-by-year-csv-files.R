@@ -1,7 +1,7 @@
 #' Get depth data by year and calculate boxplot stats on it.
 #' This writes a CSV file containing the output
 #'
-#' @param d Output from [load_spatial_catch_data()]
+#' @param d Output from fishing depth data object `can_depth_rds_fn`
 #' @param col_name_depth The name of the column in the data frame `d` that
 #' contains the depths
 #' @param col_name_year The name of the column which holds the years
@@ -28,20 +28,20 @@
 #'
 #' @export
 create_depth_by_year_csv_files <- function(
-    d = NULL,
-    col_name_depth = "best_depth",
-    col_name_year = "year",
-    country = c("can", "us"),
-    fleet = c("ft", "ss", "atsea", "cp", "ms", "sb"),
-    type = c("bottom", "gear"),
-    output_path = here(data_tables_path),
-    probs = probs_forecast,
-    yrs = NULL,
-    scale = 1.8288,
-    min_depth_cutoff = 0,
-    digits = 2){
-
-  if(is.null(d)){
+  d = NULL,
+  col_name_depth = "best_depth",
+  col_name_year = "year",
+  country = c("can", "us"),
+  fleet = c("ft", "ss", "atsea", "cp", "ms", "sb"),
+  type = c("bottom", "gear"),
+  output_path = here(data_tables_path),
+  probs = probs_forecast,
+  yrs = NULL,
+  scale = 1.8288,
+  min_depth_cutoff = 0,
+  digits = 2
+) {
+  if (is.null(d)) {
     stop("The input data frame `d` cannot be `NULL`")
   }
 
@@ -49,19 +49,27 @@ create_depth_by_year_csv_files <- function(
   fleet <- match.arg(fleet)
   type <- match.arg(type)
 
-  if(is.null(col_name_depth)){
+  if (is.null(col_name_depth)) {
     stop("`col_name_depth` cannot be `NULL`")
   }
-  if(is.null(col_name_year)){
+  if (is.null(col_name_year)) {
     stop("`col_name_year` cannot be `NULL`")
   }
-  if(!col_name_depth %in% names(d)){
-    stop("`col_name_depth` = `", col_name_depth, "` is not a column name in the data ",
-         "frame `d`")
+  if (!col_name_depth %in% names(d)) {
+    stop(
+      "`col_name_depth` = `",
+      col_name_depth,
+      "` is not a column name in the data ",
+      "frame `d`"
+    )
   }
-  if(!col_name_year %in% names(d)){
-    stop("`col_name_year` = `", col_name_year, "` is not a column name in the data ",
-         "frame `d`")
+  if (!col_name_year %in% names(d)) {
+    stop(
+      "`col_name_year` = `",
+      col_name_year,
+      "` is not a column name in the data ",
+      "frame `d`"
+    )
   }
 
   col_sym_depth <- sym(col_name_depth)
@@ -72,20 +80,21 @@ create_depth_by_year_csv_files <- function(
   adf <- as.data.frame
   dpth <- d |>
     dplyr::filter(!is.na(!!col_sym_depth)) |>
-    transmute(!!col_sym_year,
-              depth = !!col_sym_depth * scale) |>
+    transmute(!!col_sym_year, depth = !!col_sym_depth * scale) |>
     dplyr::filter(depth > min_depth_cutoff) |>
     group_by(year) |>
     do(adf(t(adf(quantile(.$depth, probs))))) |>
     ungroup() |>
-    setNames(c("year",
-               "lower95",
-               "lowerhinge",
-               "median",
-               "upperhinge",
-               "upper95"))
+    setNames(c(
+      "year",
+      "lower95",
+      "lowerhinge",
+      "median",
+      "upperhinge",
+      "upper95"
+    ))
 
-  if(!is.null(yrs)){
+  if (!is.null(yrs)) {
     dpth <- dpth |>
       dplyr::filter(!!col_sym_year %in% yrs)
   }

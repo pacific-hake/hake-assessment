@@ -30,7 +30,7 @@ plot_mcmc_histogram(
 )
 }
 \arguments{
-\item{d}{A dta frame containing the column with name \code{col_nm} which
+\item{d}{A data frame containing the column with name \code{col_nm} which
 contains the values to use in the plot}
 
 \item{col_nm}{The name of the column in \code{d}containing the
@@ -46,6 +46,9 @@ is used for character columns (discrete data). If \code{FALSE}, return a
 
 \item{lvls}{A vector of levels that should appear in the data if
 \code{barplot} is \code{TRUE}. If \code{NULL}, the data will be plotted as-is}
+
+\item{scale_effn}{A value to divide the effective sample sizes by,
+mainly for plotting purposes}
 
 \item{show_ro}{Logical. If \code{TRUE}, make a label with arrow showing which
 bin the R0 parameter is in}

@@ -45,6 +45,8 @@ in 'npc'}
 \item{point_size}{The size of the location points}
 
 \item{point_color}{The color of the location points}
+
+\item{...}{Additional plotting arguments}
 }
 \value{
 A \code{\link[ggplot2:ggplot]{ggplot2::ggplot()}} object

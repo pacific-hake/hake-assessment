@@ -11,7 +11,7 @@
 #' Then the age data are processed using
 #' * [process_age_sea()]
 #' * [process_age_shore()]
-#' * [plot_raw_ages()]
+#' * [plot_raw_age()]
 #' Then the weight-at-age data are processed using
 #' * [process_weight_at_age_survey()]
 #' * [process_weight_at_age_us()]
