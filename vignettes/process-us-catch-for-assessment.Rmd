@@ -65,6 +65,37 @@ repository then you must navigate to somewhere that does.
    4. Pull the survey age composition data.
       ```{r, echo = TRUE, eval=params$run}
       this_years_survey_age_data <- pull_survey_age_proportions()
+      
+      # This should be converted to a function
+      survey_age_proportions <- dplyr::bind_rows(
+      dplyr::bind_rows(
+        pull_survey_age_proportions(year =  2017),
+        pull_survey_age_proportions(year =  2019),
+        pull_survey_age_proportions(year =  2021),
+        pull_survey_age_proportions(year =  2023),
+        pull_survey_age_proportions(year =  2025)
+      ) |> dplyr::mutate(type = "echopop-net-correction"),
+      dplyr::bind_rows(
+        pull_survey_age_proportions(year =  2017, model_name = "Base model (no selectivity correction)"),
+        pull_survey_age_proportions(year =  2019, model_name = "Base model (no selectivity correction)"),
+        pull_survey_age_proportions(year =  2021, model_name = "Base model (no selectivity correction)"),
+        pull_survey_age_proportions(year =  2023, model_name = "Base model (no selectivity correction)"),
+        pull_survey_age_proportions(year =  2025, model_name = "Base model (no selectivity correction)")
+      ) |> dplyr::mutate(type = "echopop"),
+      dplyr::bind_rows(
+        pull_survey_age_proportions(
+          year =  2025,
+          model_name = "",
+          dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro"
+          )
+      ) |> dplyr::mutate(type = "echopro")
+      )
+      write.csv(
+        x = survey_age_proportions, 
+        file = here::here("data-tables"),
+        row.names = FALSE
+      )
+      
       ```
 
    5. Process the survey and then U.S. weight-at-age data to populate the

@@ -49,17 +49,22 @@ pull_survey_age_proportions <- function(
     path = the_file,
     sheet = 3
   )
+  colnames(ages)[1] <- "length_bins"
 
   # Get age 1 - 20 subtotals
   abundance <- unlist(
     ages[
-      grepl("Subtotal", ages$"0.0"),
+      grepl("Subtotal", ages$length_bins),
       grepl("^[1-9]+", colnames(ages))
     ],
     use.names = FALSE
   ) |>
     as.numeric()
-  round(calc_proportions(abundance), digits = round)
+  age_prop <- data.frame(
+    year = year,
+    prop = round(calc_proportions(abundance), digits = round)
+  )
+  return(age_prop)
 }
 
 calc_proportions <- function(data, maxcol = 15) {
