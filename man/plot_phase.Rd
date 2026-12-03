@@ -12,7 +12,7 @@ plot_phase(
   end_yr,
   x_lim = c(0, 1.5),
   y_lim = c(0, 1.2),
-  biomass_scale = 1e+06,
+  biomass_scale = 1000000,
   init_lbl_x_off = 0,
   init_lbl_y_off = 0,
   final_lbl_x_off = 0,

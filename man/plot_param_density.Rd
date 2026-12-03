@@ -13,7 +13,7 @@ plot_param_density(
   x_lab = "",
   y_lab = "Density",
   x_lim = c(0, 3000),
-  y_lim = c(0, 1e-04),
+  y_lim = c(0, 0.0001),
   expand_vec = c(0, 0),
   x_breaks = seq(x_lim[1], x_lim[2], by = (x_lim[2] - x_lim[1])/6),
   fill_color = ts_single_model_ribbon_fill,
@@ -25,7 +25,7 @@ plot_param_density(
   med_label_digits = 3,
   arrow_obj = arrow(length = unit(0.5, "cm"), angle = 20, type = "closed"),
   label_x_offset = 500,
-  label_y_offset = 1e-04,
+  label_y_offset = 0.0001,
   ...
 )
 }
