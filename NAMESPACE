@@ -149,6 +149,7 @@ export(plot_bubbles)
 export(plot_catch_by_month)
 export(plot_catchability_density)
 export(plot_catches)
+export(plot_catches_simple)
 export(plot_cohort_catch)
 export(plot_color)
 export(plot_colour)
@@ -448,11 +449,17 @@ importFrom(marmap,
 )
 importFrom(minpack.lm,nlsLM)
 importFrom(parallelly,supportsMulticore)
+<<<<<<< HEAD
 importFrom(readr,
   cols,
   read_csv,
   write_csv
 )
+=======
+importFrom(readr,cols)
+importFrom(readr,read_csv)
+importFrom(readr,write_csv)
+>>>>>>> 41dcfbaa (Add Canadian sample data)
 importFrom(rgl,rglwidget)
 importFrom(rlang,
   "%||%",

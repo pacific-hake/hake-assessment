@@ -199,8 +199,9 @@ using:
   and 404 GB of RAM.
 
 * All model runs, including the base, bridging, sensitivities, and
-  retrospectives, are run using the **main** branch of the
-  [ADNUTS](https://github.com/cgrandin/adnuts) MCMC algorithm.
+  retrospectives, are run using the **main** branch of
+  [ADNUTS](https://github.com/cgrandin/adnuts) which is a fork of the
+  original source.
   
 * `extra-mcmc must be and was enabled for ALL models`
 
