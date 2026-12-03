@@ -9,7 +9,7 @@ pull_survey_age_proportions(
   round = options()$digits,
   model_name = "Selectivity model",
   dir =
-    "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPop/Net Selectivity Correction/"
+    "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPop/Net Selectivity Correction"
 )
 }
 \arguments{
