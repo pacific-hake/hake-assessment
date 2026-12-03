@@ -26,9 +26,9 @@ trawlers, one for Shoreside, and one for the Joint venture fishery
 The following filtering is performed in this function for fleets:
 \enumerate{
 \item Freezer trawlers - Observed and Non-observed domestic trips, vessel
-is in the package data variable \link{freezer_trawlers}
+is in the package data variable \code{freezer_trawlers}
 \item Shoreside - Observed and Non-observed domestic trips, vessel is not
-in the package data variable \link{freezer_trawlers}
+in the package data variable \code{freezer_trawlers}
 \item Joint venture - Observed J-V trips
 }
 }
