@@ -54,7 +54,11 @@ create_data_hake("survey_waa_fn", "survey-weight-at-age.csv")
 create_data_hake("kriging_pars_fn", "kriging-parameters.csv")
 create_data_hake("survey_history_fn", "survey-history.csv")
 create_data_hake("survey_by_country_fn", "survey-by-country.csv")
-create_data_haek("survey_net_correction_fn", "survey-net-correction.csv")
+create_data_hake("survey_net_correction_fn", "survey-net-correction.csv")
+create_data_hake(
+  "survey_age_proproportions_fn",
+  "survey_age_proproportions.csv"
+)
 
 # Depth data ----
 create_data_hake("can_ft_bottom_depth_fn", "depth-can-ft-bottom.csv")
