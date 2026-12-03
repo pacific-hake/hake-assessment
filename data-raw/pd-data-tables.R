@@ -331,7 +331,7 @@ create_data_hake(
 )
 
 create_data_hake(
-  "survey_age_proportions_fn",
+  "survey_age_proportions_df",
   read_csv(
     file.path(load_dir, "survey_age_proportions.csv"),
     col_types = cols(),

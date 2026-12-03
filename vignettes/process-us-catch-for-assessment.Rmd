@@ -69,18 +69,18 @@ repository then you must navigate to somewhere that does.
       # This should be converted to a function
       survey_age_proportions <- dplyr::bind_rows(
       dplyr::bind_rows(
-        pull_survey_age_proportions(year =  2017),
-        pull_survey_age_proportions(year =  2019),
-        pull_survey_age_proportions(year =  2021),
-        pull_survey_age_proportions(year =  2023),
-        pull_survey_age_proportions(year =  2025)
+        pull_survey_age_proportions(year =  2017) |> dplyr::mutate(age = 1:15),
+        pull_survey_age_proportions(year =  2019) |> dplyr::mutate(age = 1:15),
+        pull_survey_age_proportions(year =  2021) |> dplyr::mutate(age = 1:15),
+        pull_survey_age_proportions(year =  2023) |> dplyr::mutate(age = 1:15),
+        pull_survey_age_proportions(year =  2025) |> dplyr::mutate(age = 1:15)
       ) |> dplyr::mutate(type = "echopop-net-correction"),
       dplyr::bind_rows(
-        pull_survey_age_proportions(year =  2017, model_name = "Base model (no selectivity correction)"),
-        pull_survey_age_proportions(year =  2019, model_name = "Base model (no selectivity correction)"),
-        pull_survey_age_proportions(year =  2021, model_name = "Base model (no selectivity correction)"),
-        pull_survey_age_proportions(year =  2023, model_name = "Base model (no selectivity correction)"),
-        pull_survey_age_proportions(year =  2025, model_name = "Base model (no selectivity correction)")
+        pull_survey_age_proportions(year =  2017, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
+        pull_survey_age_proportions(year =  2019, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
+        pull_survey_age_proportions(year =  2021, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
+        pull_survey_age_proportions(year =  2023, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
+        pull_survey_age_proportions(year =  2025, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15)
       ) |> dplyr::mutate(type = "echopop"),
       dplyr::bind_rows(
         pull_survey_age_proportions(
@@ -88,7 +88,7 @@ repository then you must navigate to somewhere that does.
           model_name = "",
           dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro"
           )
-      ) |> dplyr::mutate(type = "echopro")
+      ) |> dplyr::mutate(type = "echopro", age = 1:15)
       )
       write.csv(
         x = survey_age_proportions, 
