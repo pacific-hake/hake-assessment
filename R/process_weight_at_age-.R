@@ -29,8 +29,20 @@ process_weight_at_age_survey <- function(savedir = hakedata_wd()) {
 #' @author Kelli F. Johnson
 #'
 process_weight_at_age_us <- function(savedir = hakedata_wd()) {
-  base::load(file.path(savedir, "extractedData", "nages.Rdat"))
-  base::load(file.path(savedir, "extractedData", "page.Rdat"))
+  nages <- get_local("nages.Rdat")
+  page <- get_local("page.Rdat")
+
+  page <- pacfintools::cleanPacFIN(
+    Pdata = page,
+    # the older code kept S (special) samples as well (n = 285)
+    keep_sample_type = c("M", "C"),
+    keep_sample_method = "R",
+    keep_age_method = c("B", "BB", "S", "M", "U", ""),
+    # The older code also kept HKL (n = 133) and NET (n = 1)
+    keep_gears = c("TWL", "MID"),
+    clean = TRUE,
+    verbose = FALSE
+  )
   final_data <- dplyr::bind_rows(
     US_atsea = nages |>
       dplyr::rename(
