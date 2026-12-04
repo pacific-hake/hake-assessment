@@ -518,17 +518,40 @@ inputs[["dat"]][["age_info"]] <- rbind(
   inputs[["dat"]][["age_info"]][2, ] |> dplyr::mutate(ParmSelect = 3)
 )
 inputs[["dat"]][["agecomp"]] <- rbind(
-  inputs[["dat"]][["agecomp"]] |> dplyr::filter(fleet == 1)
+  inputs[["dat"]][["agecomp"]] |> dplyr::filter(fleet == 1),
   inputs[["dat"]][["agecomp"]] |> dplyr::filter(fleet == 2 & year < 2017),
-  rbind(inputs[["dat"]][["agecomp"]] |> dplyr::filter(fleet == 2 & year >= 2017) |>
+  cbind(inputs[["dat"]][["agecomp"]] |> dplyr::filter(fleet == 2 & year >= 2017) |>
     dplyr::mutate(fleet = 3) |> dplyr::select(1:9),
-    survey_age_comps |> dplyr::select(-year) |> as.data.frame()
-  )
+    survey_age_comps |>dplyr::select(-year) |> as.data.frame()
+  ) |> dplyr::rename_with(~ colnames(inputs[["dat"]][["agecomp"]]))
 ) |>
   dplyr::arrange(-fleet, year)
 inputs[["dat"]] <- update_ss3_ageing_error(inputs[["dat"]])
 
-inputs[["ctl"]]
+inputs[["ctl"]][["Q_options"]] <- rbind(
+  inputs[["ctl"]][["Q_options"]],
+  inputs[["ctl"]][["Q_options"]] |> dplyr::mutate(fleet = 3)
+)
+inputs[["ctl"]][["Q_parms"]] <- rbind(
+  inputs[["ctl"]][["Q_parms"]],
+  inputs[["ctl"]][["Q_parms"]]
+)
+inputs[["ctl"]][["size_selex_types"]] <- rbind(
+  inputs[["ctl"]][["size_selex_types"]],
+  inputs[["ctl"]][["size_selex_types"]][2, ]
+)
+inputs[["ctl"]][["age_selex_types"]] <- rbind(
+  inputs[["ctl"]][["age_selex_types"]],
+  inputs[["ctl"]][["age_selex_types"]][2, ]
+)
+inputs[["ctl"]][["age_selex_parms"]] <- rbind(
+  inputs[["ctl"]][["age_selex_parms"]],
+  inputs[["ctl"]][["age_selex_parms"]][22:nrow(inputs[["ctl"]][["age_selex_parms"]]), ]
+)
+inputs[["ctl"]][["dirichlet_parms"]] <- rbind(
+  inputs[["ctl"]][["dirichlet_parms"]],
+  inputs[["ctl"]][["dirichlet_parms"]][2, ]
+)
 r4ss::SS_write(
   inputs,
   dir = fs::path(bridge_dir, "31-add-survey-age-comps"),
