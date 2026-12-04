@@ -76,6 +76,24 @@ repository then you must navigate to somewhere that does.
         pull_survey_age_proportions(year =  2025) |> dplyr::mutate(age = 1:15)
       ) |> dplyr::mutate(type = "echopop-net-correction"),
       dplyr::bind_rows(
+      pull_survey_age_proportions(year =  2025, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2023, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2021, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2019, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2017, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2015, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2013, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2012, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2011, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2009, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2007, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2005, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2003, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  2001, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  1998, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
+      pull_survey_age_proportions(year =  1995, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15)
+      ) |> dplyr::mutate(type = "echopro"), 
+      dplyr::bind_rows(
         pull_survey_age_proportions(year =  2017, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
         pull_survey_age_proportions(year =  2019, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
         pull_survey_age_proportions(year =  2021, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
@@ -89,7 +107,10 @@ repository then you must navigate to somewhere that does.
           dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro"
           )
       ) |> dplyr::mutate(type = "echopro", age = 1:15)
-      )
+      ) |>
+      tidyr::pivot_wider(
+        values_from = prop,
+        names_from = age)
       write.csv(
         x = survey_age_proportions, 
         file = here::here("data-tables"),
