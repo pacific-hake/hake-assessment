@@ -107,13 +107,10 @@ repository then you must navigate to somewhere that does.
           dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro"
           )
       ) |> dplyr::mutate(type = "echopro", age = 1:15)
-      ) |>
-      tidyr::pivot_wider(
-        values_from = prop,
-        names_from = age)
+      ) 
       write.csv(
         x = survey_age_proportions, 
-        file = here::here("data-tables"),
+        file = here::here("data-tables", "survey_age_proportions.csv"),
         row.names = FALSE
       )
       
