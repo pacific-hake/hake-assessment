@@ -449,17 +449,9 @@ importFrom(marmap,
 )
 importFrom(minpack.lm,nlsLM)
 importFrom(parallelly,supportsMulticore)
-<<<<<<< HEAD
-importFrom(readr,
-  cols,
-  read_csv,
-  write_csv
-)
-=======
 importFrom(readr,cols)
 importFrom(readr,read_csv)
 importFrom(readr,write_csv)
->>>>>>> 41dcfbaa (Add Canadian sample data)
 importFrom(rgl,rglwidget)
 importFrom(rlang,
   "%||%",
