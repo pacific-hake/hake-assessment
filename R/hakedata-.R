@@ -47,7 +47,12 @@ hakedata_wd <- function() {
           "github", "pacific-hake", "hake-assessment", terminal_directory
         )
       },
-      {
+      "Kiva.Oken" = {
+        fs::path(
+          "C:", "Users", "Kiva.Oken", "Documents",
+          "hake-assessment", terminal_directory
+        )
+      },      {
         cli::cli_bullets(c(
           "x" = "Username not found",
           "i" = "Setting the directory to {getwd()}"
