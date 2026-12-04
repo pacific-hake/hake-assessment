@@ -58,14 +58,14 @@ process_weight_at_age_us <- function(savedir = hakedata_wd()) {
       dplyr::select(Weight_kg, Sex, Age_yrs, Length_cm, Month, Year),
     US_shore = page |>
       dplyr::rename(
-        Sex = "SEX",
-        Age_yrs = "AGE",
+        Sex = "SEX_CODE",
+        Age_yrs = "Age",
         Month = "SAMPLE_MONTH",
         Year = "SAMPLE_YEAR"
       ) |>
       dplyr::mutate(
-        Weight_kg = FISH_WEIGHT / 1000,
-        Length_cm = FISH_LENGTH / 10
+        Weight_kg = weightkg,
+        Length_cm = lengthcm
       ) |>
       dplyr::select(Weight_kg, Sex, Age_yrs, Length_cm, Month, Year),
     .id = "Source"
