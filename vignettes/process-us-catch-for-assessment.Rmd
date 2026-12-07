@@ -19,6 +19,7 @@ knitr::opts_chunk$set(
 
 ```{r setup, echo = FALSE, message = FALSE, results = "hide", warning = FALSE}
 library(hake)
+# devtools::load_all()
 ```
 
 The code within {hake} requires that `here::here()` be functional and point R
