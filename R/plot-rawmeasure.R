@@ -112,52 +112,63 @@ plot_raw_age <- function(
       length = fish_length / 10,
       survey_abbrev = "Shoreside",
       usability_code = 0,
-      species_common_name = "pacific hake",
-      specimen_id = dplyr::row_number()
+      species_common_name = "pacific hake"
     ) |>
     tibble::as_tibble()
-  lengths_raw_ss <- gfplot::tidy_lengths_raw(
-    shoreside,
-    survey = c("Shoreside"),
-    bin_size = 2,
-    year_range = years,
-    remove_unsexed = FALSE
-  )
-  weights_raw_ss <- gfplot::tidy_lengths_raw(
-    shoreside |> dplyr::select(-length) |> dplyr::rename(length = weight),
-    survey = c("Shoreside"),
-    bin_size = 0.1,
-    year_range = years,
-    remove_unsexed = FALSE
-  ) |>
-    dplyr::rename(weight_bin = length_bin)
+
   at_sea <- atsea.ages |>
     dplyr::rename_all(tolower) |>
+    dplyr::filter(year %in% years) |>
     dplyr::mutate(
       survey_abbrev = "At-Sea",
       usability_code = 0,
-      species_common_name = "pacific hake",
-      specimen_id = dplyr::row_number()
+      species_common_name = "pacific hake"
     ) |>
     tibble::as_tibble()
-  lengths_raw_at_sea <- gfplot::tidy_lengths_raw(
-    at_sea,
-    survey = c("At-Sea"),
+  data <- dplyr::bind_rows(at_sea, shoreside) |>
+    dplyr::mutate(specimen_id = dplyr::row_number())
+  lengths_raw <- gfplot::tidy_comps(
+    dat = data,
+    survey = c(
+      "At-Sea",
+      "Shoreside"
+    ),
+    year_range = 2016:2026,
+    spp_cat_code = 1,
+    area_grep_pattern = "*",
+    ageing_method_codes = NULL,
+    usability_codes = c(0, 1, 2, 6),
     bin_size = 2,
-    year_range = years,
+    age_length = c("length"),
+    sample_type = c("survey"),
+    frequency_type = c("raw"),
+    dat_survey_sets = NULL,
+    dat_catch = NULL,
     remove_unsexed = FALSE
   )
-  weights_raw_at_sea <- gfplot::tidy_lengths_raw(
-    at_sea |> dplyr::select(-length) |> dplyr::rename(length = weight),
-    survey = c("At-Sea"),
+  weights_raw <- gfplot::tidy_comps(
+    dat = data |> dplyr::select(-length) |> dplyr::rename(length = weight),
+    survey = c(
+      "At-Sea",
+      "Shoreside"
+    ),
+    year_range = 2016:2026,
+    spp_cat_code = 1,
+    area_grep_pattern = "*",
+    ageing_method_codes = NULL,
+    usability_codes = c(0, 1, 2, 6),
     bin_size = 0.1,
-    year_range = years,
+    age_length = c("length"),
+    sample_type = c("survey"),
+    frequency_type = c("raw"),
+    dat_survey_sets = NULL,
+    dat_catch = NULL,
     remove_unsexed = FALSE
   ) |>
     dplyr::rename(weight_bin = length_bin)
 
   l1 <- plot_weights_lengths(
-    lengths_raw_at_sea,
+    lengths_raw,
     type = "length",
     include_sex = FALSE,
     bin_width = 2,
@@ -170,52 +181,23 @@ plot_raw_age <- function(
       linetype = "dashed",
       linewidth = 0.1
     ) +
-    ggplot2::coord_cartesian(xlim = c(xlim_length[1], xlim_length[2]))
-
-  l2 <- plot_weights_lengths(
-    lengths_raw_ss,
-    type = "length",
-    include_sex = FALSE,
-    bin_width = 2,
-    x_breaks = seq(xlim_length[1], xlim_length[2], 10),
-    label_font_size = 4,
-    unit_str = "cm"
-  ) +
-    ggplot2::geom_vline(
-      xintercept = seq(xlim_length[1], xlim_length[2], 10),
-      linetype = "dashed",
-      linewidth = 0.1
-    ) +
-    ggplot2::coord_cartesian(xlim = c(xlim_length[1], xlim_length[2]))
+    ggplot2::coord_cartesian(xlim = c(xlim_length[1] + 15, xlim_length[2] + 5))
 
   w1 <- plot_weights_lengths(
-    weights_raw_at_sea,
+    weights_raw,
     type = "weight",
     include_sex = FALSE,
     bin_width = 0.075,
-    x_breaks = seq(0, 2.0, 0.5),
+    x_breaks = seq(xlim_weight[1], xlim_weight[2], 0.5),
     label_font_size = 4,
     unit_str = "kg"
   ) +
     geom_vline(
-      xintercept = seq(0, 2, 0.5),
+      xintercept = seq(xlim_weight[1] - 0.10, xlim_weight[2] - 0.75, 0.5),
       linetype = "dashed",
       linewidth = 0.1
-    )
-  w2 <- plot_weights_lengths(
-    weights_raw_ss,
-    type = "weight",
-    include_sex = FALSE,
-    bin_width = 0.075,
-    x_breaks = seq(0, 2.0, 0.5),
-    label_font_size = 4,
-    unit_str = "kg"
-  ) +
-    ggplot2::geom_vline(
-      xintercept = seq(0, 2, 0.5),
-      linetype = "dashed",
-      linewidth = 0.1
-    )
+    ) +
+    theme_bw()
 
   ignore <- mapply(
     ggplot2::ggsave,
@@ -223,12 +205,10 @@ plot_raw_age <- function(
       hakedata_wd(),
       "Figures",
       c(
-        "raw_bar_length_AtSea.png",
-        "raw_bar_weight_AtSea.png",
-        "raw_bar_length_shore.png",
-        "raw_bar_weight_shore.png"
+        "raw_bar_length_us.png",
+        "raw_bar_weight_us.png"
       )
     ),
-    plot = list(l1, w1, l2, w2)
+    plot = list(l1, w1)
   )
 }
