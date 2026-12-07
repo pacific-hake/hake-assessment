@@ -146,7 +146,7 @@ process_age_shore <- function(page = get_local("page.Rdat"), ages = 1:15) {
     states = c("CA", "OR", "WA", "PW")
   )
 
-  samples <- page.worked |>
+  samples <- page |>
     dplyr::filter(SAMPLE_YEAR %in% hake::get_data_yr()) |>
     dplyr::group_by(SAMPLE_YEAR, SAMPLE_MONTH) |>
     dplyr::summarise(
