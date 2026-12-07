@@ -32,8 +32,8 @@ plot_age_comp_bubbles_data(list(can_ss_age_df,
 
 
 ```{r age-proportions-survey}
-data <- utils::read.csv("survey_age_proportions.csv")
-samples <- utils::read.csv("survey-weight-at-age.csv") |>
+data <- read.csv(here::here("data-tables", "survey_age_proportions.csv"))
+samples <- read.csv(here::here("data-tables", "survey-weight-at-age.csv")) |>
   dplyr::summarise(
     .by = Year,
     num_fish = as.double(sum(!is.na(Age_yrs))), 
@@ -42,12 +42,9 @@ samples <- utils::read.csv("survey-weight-at-age.csv") |>
   dplyr::rename(year = Year)
 
 ages <- data |>
-  dplyr::filter(type == "echopop-net-correction") |>
+  dplyr::filter(type == "echopro") |>
   dplyr::select(-type) |>
-  tidyr::pivot_wider(
-    names_from = age,
-    values_from = prop
-  ) 
+  dplyr::rename(value = prop)
 
 data_to_plot <- dplyr::left_join(
   ages, samples
@@ -57,15 +54,10 @@ data_to_plot <- dplyr::left_join(
     type = "Acoustic Survey") |>
   tibble::as_tibble()
 
-plot_age_comp_bubbles_data(age_data_lst = list(data_to_plot),
-                           nms_vec = c("Acoustic Survey"),
-                           years = c(1995, 2025))
 
 years = c(1995, 2025)
 x_breaks <- seq(min(years), max(years), 1)
 x_labels <- x_breaks
-
-
 
 ggplot(data_to_plot,
        aes(x = year,
