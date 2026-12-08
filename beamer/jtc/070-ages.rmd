@@ -59,8 +59,10 @@ years = c(1995, 2025)
 x_breaks <- seq(min(years), max(years), 1)
 x_labels <- x_breaks
 
+# To Do: add non-survey years to the data frame to better represent years without
+# a survey
 ggplot(data_to_plot,
-       aes(x = year,
+       aes(x = as.factor(year),
            y = age,
            size = value,
            fill = type)) +
