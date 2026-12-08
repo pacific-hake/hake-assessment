@@ -45,11 +45,8 @@ in 'npc'}
 \item{point_size}{The size of the location points}
 
 \item{point_color}{The color of the location points}
-<<<<<<< HEAD
 
 \item{...}{Additional plotting arguments}
-=======
->>>>>>> 41dcfbaa (Add Canadian sample data)
 }
 \value{
 A \code{\link[ggplot2:ggplot]{ggplot2::ggplot()}} object

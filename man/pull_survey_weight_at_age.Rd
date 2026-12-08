@@ -5,11 +5,7 @@
 \title{Pull survey weight-at-age data from the NWFSC Network}
 \usage{
 pull_survey_weight_at_age(
-<<<<<<< HEAD
   dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/survey biological data",
-=======
-  dir = "\\\\\\\\nwcfile\\\\FRAM\\\\Survey.Acoustics",
->>>>>>> 41dcfbaa (Add Canadian sample data)
   summary_file_name = "1995-2025_Survey_Biodata.xlsx"
 )
 }

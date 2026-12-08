@@ -107,5 +107,4 @@ SystemRequirements: luahbtex (>= 1.16.0) - https://www.luatex.org/
 Config/testthat/parallel: true
 Config/testthat/edition: 2
 LazyData: true
-Config/roxygen2/version: 8.1.1
-
+Config/roxygen2/version: 8.1.2

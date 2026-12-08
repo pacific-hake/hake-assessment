@@ -45,5 +45,22 @@ plot_weights_lengths(weights_raw,
 
 ## Weight proportions for U.S. sectors
 
-![](/srv/hake/other/samples/us/raw_weight_AtSea.png){width=100% height=50% alt="U.S. at-sea fishery weight distribution"}
-![](/srv/hake/other/samples/us/raw_weight_shore.png){width=100% height=50% alt="U.S. shoreside fishery weight distribution"}
+```{r raw-weight-us}
+
+weights_raw <- utils::read.csv(here::here("data-tables", "us-raw-weights-tidy-comps.csv"))
+plot_weights_lengths(
+  weights_raw,
+  type = "weight",
+  include_sex = FALSE,
+  bin_width = 0.075,
+  x_breaks = seq(0, 3, 0.5),
+  label_font_size = 4,
+  unit_str = "kg"
+) +
+  geom_vline(
+    xintercept = seq(0, 3, 0.5),
+    linetype = "dashed",
+    linewidth = 0.1
+  ) +
+  ggplot2::coord_cartesian(xlim = c(0 - 0.05, 3 - 0.75))
+```

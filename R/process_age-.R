@@ -1146,3 +1146,98 @@ process_atsea_year <- function(
   ) %>%
     dplyr::rename(year = "Year")
 }
+
+#' Create a data frame of all length, weight, and age data for plotting
+#'
+#' @param atsea.ages An R object with NORPAC ages. The default value is `NULL`,
+#'   where the object will be read from a saved object within a directory called
+#'   extractedData.
+#' @param page An R object PacFIN BDS data.
+#' @param years A vector of integers specifying the years of data that you wish
+#'   to process. Typically all years prior to 2008 are left static despite
+#'   updates to the data.
+#' @return NULL
+#' @export
+#' @author Chantel Wetzel
+#'
+tidy_bds_data <- function(
+  atsea.ages = get_local("nages.Rdat", dir = here::here("data-tables", "extractedData")),
+  page = get_local("page.Rdat", dir = here::here("data-tables", "extractedData")),
+  years  =  as.numeric(format(Sys.time(), "%Y")) - 0:10)
+{
+  shoreside <- page |>
+    dplyr::rename_all(tolower) |>
+    dplyr::filter(sample_year %in% years) |>
+    dplyr::mutate(
+      year = sample_year,
+      weight = fish_weight / 1000,
+      length = fish_length / 10,
+      survey_abbrev = "Shoreside",
+      usability_code = 0,
+      species_common_name = "pacific hake"
+    ) |>
+    tibble::as_tibble()
+
+  at_sea <- atsea.ages |>
+    dplyr::rename_all(tolower) |>
+    dplyr::filter(year %in% years) |>
+    dplyr::mutate(
+      survey_abbrev = "At-Sea",
+      usability_code = 0,
+      species_common_name = "pacific hake"
+    ) |>
+    tibble::as_tibble()
+  data <- dplyr::bind_rows(at_sea, shoreside) |>
+    dplyr::mutate(specimen_id = dplyr::row_number())
+
+  lengths_raw <- gfplot::tidy_comps(
+    dat = data,
+    survey = c(
+      "At-Sea",
+      "Shoreside"
+    ),
+    year_range = years,
+    spp_cat_code = 1,
+    area_grep_pattern = "*",
+    ageing_method_codes = NULL,
+    usability_codes = c(0, 1, 2, 6),
+    bin_size = 2,
+    age_length = c("length"),
+    sample_type = c("survey"),
+    frequency_type = c("raw"),
+    dat_survey_sets = NULL,
+    dat_catch = NULL,
+    remove_unsexed = FALSE
+  )
+  weights_raw <- gfplot::tidy_comps(
+    dat = data |> dplyr::select(-length) |> dplyr::rename(length = weight),
+    survey = c(
+      "At-Sea",
+      "Shoreside"
+    ),
+    year_range = years,
+    spp_cat_code = 1,
+    area_grep_pattern = "*",
+    ageing_method_codes = NULL,
+    usability_codes = c(0, 1, 2, 6),
+    bin_size = 0.1,
+    age_length = c("length"),
+    sample_type = c("survey"),
+    frequency_type = c("raw"),
+    dat_survey_sets = NULL,
+    dat_catch = NULL,
+    remove_unsexed = FALSE
+  ) |>
+    dplyr::rename(weight_bin = length_bin)
+
+  utils::write.csv(
+    x = weights_raw,
+    file = here::here("data-tables", "us-raw-weights-tidy-comps.csv"),
+    row.names = FALSE
+  )
+  utils::write.csv(
+    x = lengths_raw,
+    file = here::here("data-tables", "us-raw-lengths-tidy-comps.csv"),
+    row.names = FALSE
+  )
+}

@@ -149,7 +149,6 @@ export(plot_bubbles)
 export(plot_catch_by_month)
 export(plot_catchability_density)
 export(plot_catches)
-export(plot_catches_simple)
 export(plot_cohort_catch)
 export(plot_color)
 export(plot_colour)
@@ -302,6 +301,7 @@ export(table_sampling_history)
 export(table_survey_by_country)
 export(table_survey_history)
 export(table_yearly_model_compare)
+export(tidy_bds_data)
 export(top_coh)
 export(update_ss3_ageing_error)
 export(update_ss3_catch)
@@ -449,9 +449,13 @@ importFrom(marmap,
 )
 importFrom(minpack.lm,nlsLM)
 importFrom(parallelly,supportsMulticore)
-importFrom(readr,cols)
-importFrom(readr,read_csv)
-importFrom(readr,write_csv)
+importFrom(readr,
+  col_integer,
+  col_number,
+  cols,
+  read_csv,
+  write_csv
+)
 importFrom(rgl,rglwidget)
 importFrom(rlang,
   "%||%",
