@@ -330,16 +330,15 @@ create_data_hake(
   )
 )
 
-# TODO: Why did this disappear in December 2026 while trying to build JTC pres.?
-# create_data_hake(
-#   "survey_age_proportions_df",
-#   read_csv(
-#     file.path(load_dir, "survey_age_proportions.csv"),
-#     col_types = cols(),
-#     comment = "#",
-#     show_col_types = FALSE
-#   )
-# )
+create_data_hake(
+  "survey_age_proportions_df",
+  read_csv(
+    file.path(load_dir, "survey_age_proportions.csv"),
+    col_types = cols(),
+    comment = "#",
+    show_col_types = FALSE
+  )
+)
 
 # Depth data ----
 # * Canada depths ----
