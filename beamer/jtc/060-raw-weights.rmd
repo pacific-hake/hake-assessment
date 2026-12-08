@@ -53,14 +53,14 @@ plot_weights_lengths(
   type = "weight",
   include_sex = FALSE,
   bin_width = 0.075,
-  x_breaks = seq(0, 3, 0.5),
+  x_breaks = seq(0, 2.5, 0.5),
   label_font_size = 4,
   unit_str = "kg"
 ) +
   geom_vline(
-    xintercept = seq(0, 3, 0.5),
+    xintercept = seq(0, 2.5, 0.5),
     linetype = "dashed",
     linewidth = 0.1
   ) +
-  ggplot2::coord_cartesian(xlim = c(0 - 0.05, 3 - 0.75))
+  ggplot2::coord_cartesian(xlim = c(0 - 0.05, 3))
 ```
