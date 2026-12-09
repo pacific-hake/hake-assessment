@@ -10,13 +10,16 @@ next step.
 library(devtools)
 library(sdmTMB)
 load_all()
-# This is the non-net adjusted age composition data for the first bridging
-survey_age_comps <- survey_age_proportions_df |> dplyr::filter(year == 2025, type == "echopro") |> dplyr::pull(prop)
+
+# These objects must be altered EVERY YEAR
+survey_age_comps <- c(
+  0, 50.5802, 24.6599, 1.0311, 1.1722, 2.9196, 8.0851, 0.8808, 5.3789,
+  0.7693, 0.5831, 0.6698, 2.2987, 0.4084, 0.5628
+)
 survey_age_comps_n <- 64
 
 # These objects might need to be altered at the start
-current_yr <- 2027
-survey_data_yr <- 2025
+current_yr <- 2025
 model_dir_srv <- "/srv/hake/models"
 model_dir_version <- "01-version"
 model_dir_base <- fs::path("01-base-models", "01-base")
@@ -124,7 +127,6 @@ write_wtatage_file(
   ),
   maturity = maturity_estimates_df |>
     dplyr::filter(doy == 278, year <= current_yr - 2) |>
-    # average maturity-at-age across years
     dplyr::summarize(p_mature = mean(p_mature), .by = c(age)) |>
     dplyr::pull(p_mature)
 )
@@ -136,6 +138,8 @@ weight_at_age <- r4ss::SS_readwtatage(
 inputs[["wtatage"]] <- update_ss3_maturity(
   maturity = maturity_estimates_df |>
     dplyr::filter(
+      model == "Spatial + temperature",
+      !is.na(p_mature),
       year <= current_yr - 2,
       doy == 278
     ),
@@ -157,7 +161,6 @@ purrr::walk(
 ```
 
 ```{r fix-survey-1, eval = FALSE}
-# This the age-1 index bridging!
 r4ss::copy_SS_inputs(
   dir.old = fs::path(bridge_dir, "02-fix-weight-at-age"),
   dir.new = fs::path(bridge_dir, "03-fix-survey-1"),
@@ -284,6 +287,8 @@ weight_at_age <- r4ss::SS_readwtatage(
 inputs[["wtatage"]] <- update_ss3_maturity(
   maturity = maturity_estimates_df |>
     dplyr::filter(
+      model == "Spatial + temperature",
+      !is.na(p_mature),
       doy == 278
     ),
   weight_at_age = weight_at_age
@@ -312,47 +317,36 @@ r4ss::copy_SS_inputs(
   verbose = FALSE,
   recursive = TRUE
 )
-inputs <- r4ss::SS_read(
-  dir = fs::path(bridge_dir, "30-add-survey-2"),
-  ss_new = FALSE,
-  verbose = FALSE
-)
-# add 2024 line
-inputs[["dat"]][["CPUE"]] <- insert_survey_value(
-  fleet = -2,
-  year = current_yr - 3,
-  data = c(1, 1),
-  archive = inputs[["dat"]][["CPUE"]]
-)
-# add 2026 line
-inputs[["dat"]][["CPUE"]] <- insert_survey_value(
-  fleet = -2,
-  # Modified by CRW on 11/19/26
-  year = current_yr - 1,
-  data = c(1, 1),
-  archive = inputs[["dat"]][["CPUE"]]
-)
-# TODO: replace the entire time series and add -fleet for the missing year rows
-#       this will need to be done for the age-1 survey as well
-inputs[["dat"]][["CPUE"]] <- insert_survey_value(
-  year = current_yr - 1,
-  data = survey_by_country_df |>
-    # Modified by CRW on 11/19/26
-    dplyr::filter(year == survey_data_yr) |>
-    #dplyr::filter(year == current_yr - 1) |>
-    dplyr::mutate(
-      total = total * 1000,
-      total.cv = total.cv / 100
-    ) |>
-    dplyr::select(total, total.cv) |>
-    as.vector(),
-  archive = inputs[["dat"]][["CPUE"]]
-)
-r4ss::SS_write(
-  inputs,
-  dir = fs::path(bridge_dir, "30-add-survey-2"),
-  overwrite = TRUE
-)
+# inputs <- r4ss::SS_read(
+#   dir = fs::path(bridge_dir, "30-add-survey-2"),
+#   ss_new = FALSE,
+#   verbose = FALSE
+# )
+# inputs[["dat"]][["CPUE"]] <- insert_survey_value(
+#   fleet = -2,
+#   year = current_yr - 2,
+#   data = c(1, 1),
+#   archive = inputs[["dat"]][["CPUE"]]
+# )
+# # TODO: replace the entire time series and add -fleet for the missing year rows
+# #       this will need to be done for the age-1 survey as well
+# inputs[["dat"]][["CPUE"]] <- insert_survey_value(
+#   year = current_yr - 1,
+#   data = survey_by_country_df |>
+#     dplyr::filter(year == current_yr - 1) |>
+#     dplyr::mutate(
+#       total = total * 1000,
+#       total.cv = total.cv / 100
+#     ) |>
+#     dplyr::select(total, total.cv) |>
+#     as.vector(),
+#   archive = inputs[["dat"]][["CPUE"]]
+# )
+# r4ss::SS_write(
+#   inputs,
+#   dir = fs::path(bridge_dir, "30-add-survey-2"),
+#   overwrite = TRUE
+# )
 ```
 
 ```{r add-survey-age-comps, eval = FALSE}
@@ -369,21 +363,20 @@ inputs <- r4ss::SS_read(
   ss_new = FALSE,
   verbose = FALSE
 )
-inputs[["dat"]][["agecomp"]] <- rbind(
-  inputs[["dat"]][["agecomp"]],
-  c(
-    # Modified by CRW 11/19/26
-    survey_data_yr, 7, 2, 0, 0, 51, -1, -1, survey_age_comps_n,
-    survey_age_comps
-  )
-) |>
-  dplyr::arrange(-fleet, year)
-inputs[["dat"]] <- update_ss3_ageing_error(inputs[["dat"]])
-r4ss::SS_write(
-  inputs,
-  dir = fs::path(bridge_dir, "31-add-survey-age-comps"),
-  overwrite = TRUE
-)
+# inputs[["dat"]][["agecomp"]] <- rbind(
+#   inputs[["dat"]][["agecomp"]],
+#   c(
+#     current_yr - 1, 7, 2, 0, 0, 51, -1, -1, survey_age_comps_n,
+#     survey_age_comps
+#   )
+# ) |>
+#   dplyr::arrange(-fleet, year)
+# inputs[["dat"]] <- update_ss3_ageing_error(inputs[["dat"]])
+# r4ss::SS_write(
+#   inputs,
+#   dir = fs::path(bridge_dir, "31-add-survey-age-comps"),
+#   overwrite = TRUE
+# )
 ```
 
 ```{r survey-1, eval = FALSE}
@@ -467,103 +460,9 @@ r4ss::SS_write(
 )
 ```
 
-
-```{r split-survey, eval = FALSE}
-r4ss::copy_SS_inputs(
-  dir.old = fs::path(bridge_dir, "50-add-fishery-ages-dummy"),
-  dir.new = fs::path(bridge_dir, "60-split-survey"),
-  overwrite = TRUE,
-  use_ss_new = FALSE,
-  verbose = FALSE,
-  recursive = TRUE
-)
-
-# Need to add steps to split the survey into two fleets:
-# 1995-2015 fleet 2
-# 2017-20125 fleet 3
-survey_age_comps <- survey_age_proportions_df |> dplyr::filter(year %in% 2017:2025, type == "echopop-net-correction") |>
-  dplyr::select(-type) |>
-  tidyr::pivot_wider(
-    names_from = age,
-    values_from = prop 
-  )
-
-inputs <- r4ss::SS_read(
-  dir = fs::path(bridge_dir, "60-split-survey"),
-  ss_new = FALSE,
-  verbose = FALSE
-)
-inputs[["dat"]][["Nfleets"]] <- 3
-inputs[["dat"]][["fleetinfo"]] <- rbind(
-  inputs[["dat"]][["fleetinfo"]],
-  c(3, 1, 1, 2, 0, "Acoustic_Survey_Net"))
-inputs[["dat"]][["CPUEinfo"]] <- rbind(
-  inputs[["dat"]][["CPUEinfo"]],
-  c(3, 1, 0, 0)
-)
-inputs[["dat"]][["CPUE"]] <- rbind(
-  inputs[["dat"]][["CPUE"]] |> dplyr::filter(year < 2017),
-  survey_net_correction_df |>
-    dplyr::mutate(month = 7, index = 3, obs = total, se_log = total.cv / 100) |>
-    dplyr::select(-total, -total.cv),
-  data.frame(year = seq(2018, 2026, 2), month = 7, index = -3, obs = 0, se_log = 0)
-) |>
-  dplyr::arrange(year)
-inputs[["dat"]][["len_info"]] <- cbind(
-  inputs[["dat"]][["len_info"]],
-  inputs[["dat"]][["len_info"]][2, ]
-)
-inputs[["dat"]][["age_info"]] <- rbind(
-  inputs[["dat"]][["age_info"]],
-  inputs[["dat"]][["age_info"]][2, ] |> dplyr::mutate(ParmSelect = 3)
-)
-inputs[["dat"]][["agecomp"]] <- rbind(
-  inputs[["dat"]][["agecomp"]] |> dplyr::filter(fleet == 1),
-  inputs[["dat"]][["agecomp"]] |> dplyr::filter(fleet == 2 & year < 2017),
-  cbind(inputs[["dat"]][["agecomp"]] |> dplyr::filter(fleet == 2 & year >= 2017) |>
-    dplyr::mutate(fleet = 3) |> dplyr::select(1:9),
-    survey_age_comps |>dplyr::select(-year) |> as.data.frame()
-  ) |> dplyr::rename_with(~ colnames(inputs[["dat"]][["agecomp"]]))
-) |>
-  dplyr::arrange(-fleet, year)
-inputs[["dat"]] <- update_ss3_ageing_error(inputs[["dat"]])
-
-inputs[["ctl"]][["Q_options"]] <- rbind(
-  inputs[["ctl"]][["Q_options"]],
-  inputs[["ctl"]][["Q_options"]] |> dplyr::mutate(fleet = 3)
-)
-inputs[["ctl"]][["Q_parms"]] <- rbind(
-  inputs[["ctl"]][["Q_parms"]],
-  inputs[["ctl"]][["Q_parms"]]
-)
-inputs[["ctl"]][["size_selex_types"]] <- rbind(
-  inputs[["ctl"]][["size_selex_types"]],
-  inputs[["ctl"]][["size_selex_types"]][2, ]
-)
-inputs[["ctl"]][["age_selex_types"]] <- rbind(
-  inputs[["ctl"]][["age_selex_types"]],
-  inputs[["ctl"]][["age_selex_types"]][2, ]
-)
-inputs[["ctl"]][["age_selex_parms"]] <- rbind(
-  inputs[["ctl"]][["age_selex_parms"]],
-  inputs[["ctl"]][["age_selex_parms"]][22:nrow(inputs[["ctl"]][["age_selex_parms"]]), ]
-)
-inputs[["ctl"]][["dirichlet_parms"]] <- rbind(
-  inputs[["ctl"]][["dirichlet_parms"]],
-  inputs[["ctl"]][["dirichlet_parms"]][2, ]
-)
-r4ss::SS_write(
-  inputs,
-  dir = fs::path(bridge_dir, "31-add-survey-age-comps"),
-  overwrite = TRUE
-)
-
-```
-
-
 ```{r base, eval = FALSE}
 r4ss::copy_SS_inputs(
-  dir.old = fs::path(bridge_dir, "60-split-survey"),
+  dir.old = fs::path(bridge_dir, "50-add-fishery-ages"),
   dir.new = fs::path(dirname(bridge_dir), model_dir_base),
   overwrite = TRUE,
   use_ss_new = FALSE,
