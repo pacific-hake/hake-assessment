@@ -24,5 +24,6 @@ process_database <- function() {
   # Age composition
   age_norpac <- process_age_sea(ncatch = processed_catch_norpac)
   age_shore <- process_age_shore()
+  tidy_bds_data()
   plot_raw_age()
 }
