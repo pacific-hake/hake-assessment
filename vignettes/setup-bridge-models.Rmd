@@ -12,10 +12,7 @@ library(sdmTMB)
 load_all()
 
 # These objects must be altered EVERY YEAR
-survey_age_comps <- c(
-  0, 50.5802, 24.6599, 1.0311, 1.1722, 2.9196, 8.0851, 0.8808, 5.3789,
-  0.7693, 0.5831, 0.6698, 2.2987, 0.4084, 0.5628
-)
+survey_age_comps <- survey_age_proportions_df |> dplyr::filter(year == 2025, type == "echopro") |> dplyr::pull(prop)
 survey_age_comps_n <- 64
 
 # These objects might need to be altered at the start
@@ -138,8 +135,6 @@ weight_at_age <- r4ss::SS_readwtatage(
 inputs[["wtatage"]] <- update_ss3_maturity(
   maturity = maturity_estimates_df |>
     dplyr::filter(
-      model == "Spatial + temperature",
-      !is.na(p_mature),
       year <= current_yr - 2,
       doy == 278
     ),
@@ -215,7 +210,7 @@ inputs[["dat"]][["agecomp"]] <- dplyr::bind_rows(
     !(fleet == 1 & year >= 2008)
   ),
   fishery_age_composition |>
-    dplyr::filter(year < current_yr - 1, Yr >= 2008)
+    dplyr::filter(year < current_yr - 1, year >= 2008)
 ) |>
   dplyr::arrange(-fleet, year)
 
