@@ -68,45 +68,44 @@ repository then you must navigate to somewhere that does.
       
       # This should be converted to a function
 
-survey_yrs <- list.files("G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro")
+      survey_yrs <- list.files("G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro")
 
-echopop_net_correction <- purrr::map(tail(survey_yrs, 5), \(yr) {
-        pull_survey_age_proportions(year =  yr) |> dplyr::mutate(age = 1:15)
-      }) |>
-  purrr::list_rbind() |>
-  dplyr::mutate(type = "echopop-net-correction")
+      echopop_net_correction <- purrr::map(tail(survey_yrs, 5), \(yr) {
+              pull_survey_age_proportions(year =  yr) |> dplyr::mutate(age = 1:15)
+            }) |>
+        purrr::list_rbind() |>
+        dplyr::mutate(type = "echopop-net-correction")
 
-echopro <- purrr::map(survey_yrs, \(yr) {
-        pull_survey_age_proportions(
-          year =  yr, 
-          model_name = "", 
-          dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro"
-        ) |> 
-        dplyr::mutate(age = 1:15)
-  }) |>
-  purrr::list_rbind() |>
-  dplyr::mutate(type = "echopro")
+      echopro <- purrr::map(survey_yrs, \(yr) {
+              pull_survey_age_proportions(
+                year =  yr, 
+                model_name = "", 
+                dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro"
+              ) |> 
+              dplyr::mutate(age = 1:15)
+        }) |>
+        purrr::list_rbind() |>
+        dplyr::mutate(type = "echopro")
 
-echopop <- purrr::map(tail(survey_yrs, 5), \(yr) {
-        pull_survey_age_proportions(
-          year =  yr,
-          model_name = "Base model (no selectivity correction)"
-        ) |> 
-        dplyr::mutate(age = 1:15)
-      }) |>
-  purrr::list_rbind() |>
-  dplyr::mutate(type = "echopop")
+      echopop <- purrr::map(tail(survey_yrs, 5), \(yr) {
+              pull_survey_age_proportions(
+                year =  yr,
+                model_name = "Base model (no selectivity correction)"
+              ) |> 
+              dplyr::mutate(age = 1:15)
+            }) |>
+        purrr::list_rbind() |>
+        dplyr::mutate(type = "echopop")
 
-survey_age_proportions <- dplyr::bind_rows(
-  echopop_net_correction,
-  echopro, 
-  echopop
-) |>
-write.csv(
-  x = survey_age_proportions, 
-  file = here::here("data-tables", "survey_age_proportions.csv"),
-  row.names = FALSE
-)     
+      dplyr::bind_rows(
+        echopop_net_correction,
+        echopro, 
+        echopop
+      ) |>
+        write.csv(
+          file = here::here("data-tables", "survey_age_proportions.csv"),
+          row.names = FALSE
+        )     
       
       ```
 
