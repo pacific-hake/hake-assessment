@@ -19,7 +19,6 @@ knitr::opts_chunk$set(
 
 ```{r setup, echo = FALSE, message = FALSE, results = "hide", warning = FALSE}
 library(hake)
-# devtools::load_all()
 ```
 
 The code within {hake} requires that `here::here()` be functional and point R
@@ -68,52 +67,46 @@ repository then you must navigate to somewhere that does.
       this_years_survey_age_data <- pull_survey_age_proportions()
       
       # This should be converted to a function
-      survey_age_proportions <- dplyr::bind_rows(
-      dplyr::bind_rows(
-        pull_survey_age_proportions(year =  2017) |> dplyr::mutate(age = 1:15),
-        pull_survey_age_proportions(year =  2019) |> dplyr::mutate(age = 1:15),
-        pull_survey_age_proportions(year =  2021) |> dplyr::mutate(age = 1:15),
-        pull_survey_age_proportions(year =  2023) |> dplyr::mutate(age = 1:15),
-        pull_survey_age_proportions(year =  2025) |> dplyr::mutate(age = 1:15)
-      ) |> dplyr::mutate(type = "echopop-net-correction"),
-      dplyr::bind_rows(
-      pull_survey_age_proportions(year =  2025, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2023, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2021, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2019, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2017, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2015, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2013, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2012, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2011, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2009, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2007, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2005, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2003, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  2001, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  1998, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15),
-      pull_survey_age_proportions(year =  1995, model_name = "", dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |> dplyr::mutate(age = 1:15)
-      ) |> dplyr::mutate(type = "echopro"), 
-      dplyr::bind_rows(
-        pull_survey_age_proportions(year =  2017, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
-        pull_survey_age_proportions(year =  2019, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
-        pull_survey_age_proportions(year =  2021, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
-        pull_survey_age_proportions(year =  2023, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15),
-        pull_survey_age_proportions(year =  2025, model_name = "Base model (no selectivity correction)") |> dplyr::mutate(age = 1:15)
-      ) |> dplyr::mutate(type = "echopop"),
-      dplyr::bind_rows(
+
+survey_yrs <- list.files("G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro")
+
+echopop_net_correction <- purrr::map(tail(survey_yrs, 5), \(yr) {
+        pull_survey_age_proportions(year =  yr) |> dplyr::mutate(age = 1:15)
+      }) |>
+  purrr::list_rbind() |>
+  dplyr::mutate(type = "echopop-net-correction")
+
+echopro <- purrr::map(survey_yrs, \(yr) {
         pull_survey_age_proportions(
-          year =  2025,
-          model_name = "",
+          year =  yr, 
+          model_name = "", 
           dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro"
-          )
-      ) |> dplyr::mutate(type = "echopro", age = 1:15)
-      ) 
-      write.csv(
-        x = survey_age_proportions, 
-        file = here::here("data-tables", "survey_age_proportions.csv"),
-        row.names = FALSE
-      )
+        ) |> 
+        dplyr::mutate(age = 1:15)
+  }) |>
+  purrr::list_rbind() |>
+  dplyr::mutate(type = "echopro")
+
+echopop <- purrr::map(tail(survey_yrs, 5), \(yr) {
+        pull_survey_age_proportions(
+          year =  yr,
+          model_name = "Base model (no selectivity correction)"
+        ) |> 
+        dplyr::mutate(age = 1:15)
+      }) |>
+  purrr::list_rbind() |>
+  dplyr::mutate(type = "echopop")
+
+survey_age_proportions <- dplyr::bind_rows(
+  echopop_net_correction,
+  echopro, 
+  echopop
+) |>
+write.csv(
+  x = survey_age_proportions, 
+  file = here::here("data-tables", "survey_age_proportions.csv"),
+  row.names = FALSE
+)     
       
       ```
 
