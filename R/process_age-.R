@@ -23,7 +23,7 @@
 process_age_sea <- function(
   processed_ncatch,
   atsea_ages = get_local(file = "nages.Rdat"),
-  years = 1991:hake::get_data_yr(),
+  years = 2008:hake::get_data_yr(),
   ages = 1:15,
   files = fs::path(
     hakedata_wd(),
@@ -88,7 +88,7 @@ process_age_sea <- function(
   processed <- purrr::map(
     .x = ifelse(test = grepl("ms", files), yes = 2, no = 1),
     .f = ~ process_atsea_year(
-      atsea_ages = atsea_ages,
+      atsea_ages = atsea_ages |> dplyr::filter(Year %in% years, !is.na(AGE)),
       processed_ncatch = processed_ncatch,
       ages = 1:15,
       vessel_type = .x,
