@@ -68,7 +68,8 @@ repository then you must navigate to somewhere that does.
       
       # This should be converted to a function
 
-      survey_yrs <- list.files("G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro")
+      survey_yrs <- list.files("G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro") |>
+        as.numeric()
 
       echopop_net_correction <- purrr::map(tail(survey_yrs, 5), \(yr) {
               pull_survey_age_proportions(year =  yr) |> dplyr::mutate(age = 1:15)
@@ -78,7 +79,7 @@ repository then you must navigate to somewhere that does.
 
       echopro <- purrr::map(survey_yrs, \(yr) {
               pull_survey_age_proportions(
-                year =  yr, 
+                year = yr, 
                 model_name = "", 
                 dir = "G:/Shared drives/NMFS NWC FRAM FEAT and JTC/Stock Assessment Sharing/Hake Acoustic Survey Stock Estimates/EchoPro"
               ) |> 
