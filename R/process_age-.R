@@ -23,7 +23,7 @@
 process_age_sea <- function(
   processed_ncatch,
   atsea_ages = get_local(file = "nages.Rdat"),
-  years = 2008:hake::get_data_yr(),
+  years = 1991:hake::get_data_yr(),
   ages = 1:15,
   files = fs::path(
     hakedata_wd(),
