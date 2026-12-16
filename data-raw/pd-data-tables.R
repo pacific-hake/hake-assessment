@@ -290,6 +290,37 @@ create_data_hake(
   )
 )
 
+if (
+  file.exists(here::here("data-tables", "us-cp-age-proportions_old_exp.csv"))
+) {
+  create_data_hake(
+    "us_cp_age_old_exp_df",
+    read_csv(
+      file.path(load_dir, us_cp_age_props_old_exp_fn),
+      col_types = cols(),
+      show_col_types = FALSE
+    )
+  )
+
+  create_data_hake(
+    "us_ms_age_old_exp_df",
+    read_csv(
+      file.path(load_dir, us_ms_age_props_old_exp_fn),
+      col_types = cols(),
+      show_col_types = FALSE
+    )
+  )
+
+  create_data_hake(
+    "us_sb_age_old_exp_df",
+    read_csv(
+      file.path(load_dir, us_sb_age_props_old_exp_fn),
+      col_types = cols(),
+      show_col_types = FALSE
+    )
+  )
+}
+
 # Survey data ----
 create_data_hake(
   "kriging_pars_df",

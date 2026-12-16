@@ -27,6 +27,23 @@ create_data_hake("can_raw_jv_age_counts_fn", "can-raw-jv-age-counts.csv")
 create_data_hake("us_cp_age_props_fn", "us-cp-age-proportions.csv")
 create_data_hake("us_ms_age_props_fn", "us-ms-age-proportions.csv")
 create_data_hake("us_sb_age_props_fn", "us-sb-age-proportions.csv")
+if (
+  file.exists(here::here("data-tables", "us-cp-age-proportions_old_exp.csv"))
+) {
+  create_data_hake(
+    "us_cp_age_props_old_exp_fn",
+    "us-cp-age-proportions_old_exp.csv"
+  )
+  create_data_hake(
+    "us_ms_age_props_old_exp_fn",
+    "us-ms-age-proportions_old_exp.csv"
+  )
+  create_data_hake(
+    "us_sb_age_props_old_exp_fn",
+    "us-sb-age-proportions_old_exp.csv"
+  )
+}
+
 
 # Catch data ----
 create_data_hake("can_ft_catch_by_month_fn", "can-ft-catch-by-month.csv")
