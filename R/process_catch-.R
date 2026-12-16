@@ -73,6 +73,9 @@
 #'   database. The default is to read the `.Rdat` file from the disk using
 #'   [get_local()]. Else, users can just pass the R object itself, which would
 #'   typically be `hakedata[["ncatch"]]`.
+#' @param years A vector of integers specifying the years of data that you wish
+#'   to process. Typically all years prior to 2008 are left static despite
+#'   updates to the data.
 #' @param nyears The number of years for plotting.
 #'
 #' @import ggplot2 grDevices
@@ -93,6 +96,7 @@
 process_catch_norpac <- function(
   ncatch = get_local(file = "ncatch.Rdat"),
   nyears = 5,
+  years = 2008:hake::get_data_yr(),
   savedir = hakedata_wd()
 ) {
   # Setup the environment
@@ -134,7 +138,7 @@ process_catch_norpac <- function(
     ) |>
     # TODO: remove these filters when we want all the data and when the NA year
     #       is fixed
-    dplyr::filter(!is.na(year), year > 2007) |>
+    dplyr::filter(!is.na(year), year %in% years) |>
     dplyr::group_by(year, month, SPECIES == species_norpac, VESSEL_TYPE) |>
     dplyr::mutate(
       bycatchrate = sum(ifelse(sampled == 1, ByCatch, 0), na.rm = TRUE) /

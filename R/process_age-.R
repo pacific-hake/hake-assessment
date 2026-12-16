@@ -45,14 +45,16 @@ process_age_sea <- function(
       by = c(HAUL_JOIN = "HAULJOIN", HAUL_OFFLOAD = "HAUL")
     ) |>
     dplyr::mutate(
-      AGE = ifelse(AGE > 15, 15, AGE)
+      AGE = ifelse(AGE > 15, 15, AGE),
+      AGE = ifelse(AGE == 0, 1, AGE)
     ) |>
     dplyr::rename(year = Year) |>
     dplyr::group_by(year, AGE, vesseltype) |>
     dplyr::count() |>
     tidyr::pivot_wider(
       names_from = AGE,
-      values_from = n
+      values_from = n,
+      names_sort = TRUE
     ) |>
     dplyr::mutate(dplyr::across(
       dplyr::everything(),
@@ -1161,10 +1163,16 @@ process_atsea_year <- function(
 #' @author Chantel Wetzel
 #'
 tidy_bds_data <- function(
-  atsea.ages = get_local("nages.Rdat", dir = here::here("data-tables", "extractedData")),
-  page = get_local("page.Rdat", dir = here::here("data-tables", "extractedData")),
-  years  =  as.numeric(format(Sys.time(), "%Y")) - 0:10)
-{
+  atsea.ages = get_local(
+    "nages.Rdat",
+    dir = here::here("data-tables", "extractedData")
+  ),
+  page = get_local(
+    "page.Rdat",
+    dir = here::here("data-tables", "extractedData")
+  ),
+  years = as.numeric(format(Sys.time(), "%Y")) - 0:10
+) {
   shoreside <- page |>
     dplyr::rename_all(tolower) |>
     dplyr::filter(sample_year %in% years) |>

@@ -18,7 +18,9 @@
 #' @family process
 process_database <- function() {
   # Catch
-  processed_catch_norpac <- process_catch_norpac()
+  processed_catch_norpac <- process_catch_norpac(
+    years = 1991:hake::get_data_yr(),
+  )
   process_catch_pacfin()
 
   # Age composition
