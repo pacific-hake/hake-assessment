@@ -189,10 +189,10 @@ r4ss::copy_SS_inputs(
 # )
 ```
 
-```{r 04-fix-fishery-comps, eval = FALSE}
+```{r 04-fix-fishery-comps-1, eval = FALSE}
 r4ss::copy_SS_inputs(
   dir.old = fs::path(bridge_dir, "03-fix-survey-1"),
-  dir.new = fs::path(bridge_dir, "04-fix-fishery-comps"),
+  dir.new = fs::path(bridge_dir, "04-fix-fishery-comps-1"),
   overwrite = TRUE,
   use_ss_new = FALSE,
   verbose = FALSE,
@@ -200,13 +200,22 @@ r4ss::copy_SS_inputs(
 )
 
 inputs <- r4ss::SS_read(
-  dir = fs::path(bridge_dir, "04-fix-fishery-comps"),
+  dir = fs::path(bridge_dir, "04-fix-fishery-comps-1"),
   ss_new = FALSE,
   verbose = FALSE
 )
 # Create the fishery age composition information
 fishery_age_composition <- calc_fishery_ages(
-  weight_at_age = inputs[["wtatage"]]
+  weight_at_age = inputs[["wtatage"]],
+  age_repo = dplyr::bind_rows(
+    "Canada Freezer-trawler" = can_ft_age_df,
+    "Canada Joint-venture" = can_jv_age_df,
+    "Canada Shoreside" = can_ss_age_df,
+    "U.S. Catcher-processor" = us_cp_age_old_exp_df,
+    "U.S. Mothership" = us_ms_age_old_exp_df,
+    "U.S. Shoreside" = us_sb_age_old_exp_df,
+    .id = "sector"
+  )
 )
 colnames(fishery_age_composition) <- colnames(inputs[["dat"]][["agecomp"]])
 inputs[["dat"]][["agecomp"]] <- dplyr::bind_rows(
@@ -221,7 +230,53 @@ inputs[["dat"]][["agecomp"]] <- dplyr::bind_rows(
 
 r4ss::SS_write(
   inputs,
-  dir = fs::path(bridge_dir, "04-fix-fishery-comps"),
+  dir = fs::path(bridge_dir, "04-fix-fishery-comps-1"),
+  overwrite = TRUE
+)
+```
+
+```{r 04-fix-fishery-comps-2, eval = FALSE}
+r4ss::copy_SS_inputs(
+  dir.old = fs::path(bridge_dir, "04-fix-fishery-comps-1"),
+  dir.new = fs::path(bridge_dir, "04-fix-fishery-comps-2"),
+  overwrite = TRUE,
+  use_ss_new = FALSE,
+  verbose = FALSE,
+  recursive = TRUE
+)
+
+inputs <- r4ss::SS_read(
+  dir = fs::path(bridge_dir, "04-fix-fishery-comps-2"),
+  ss_new = FALSE,
+  verbose = FALSE
+)
+# Create the fishery age composition information
+fishery_age_composition <- calc_fishery_ages(
+  weight_at_age = inputs[["wtatage"]],
+  age_repo = dplyr::bind_rows(
+    "Canada Freezer-trawler" = can_ft_age_df,
+    "Canada Joint-venture" = can_jv_age_df,
+    "Canada Shoreside" = can_ss_age_df,
+    "U.S. Catcher-processor" = us_cp_age_df,
+    "U.S. Mothership" = us_ms_age_df,
+    "U.S. Shoreside" = us_sb_age_df,
+    .id = "sector"
+  )
+)
+colnames(fishery_age_composition) <- colnames(inputs[["dat"]][["agecomp"]])
+inputs[["dat"]][["agecomp"]] <- dplyr::bind_rows(
+  dplyr::filter(
+    inputs[["dat"]][["agecomp"]],
+    !(fleet == 1 & year >= 1991)
+  ),
+  fishery_age_composition |>
+    dplyr::filter(year < current_yr - 1, year >= 1991)
+) |>
+  dplyr::arrange(-fleet, year)
+
+r4ss::SS_write(
+  inputs,
+  dir = fs::path(bridge_dir, "04-fix-fishery-comps-2"),
   overwrite = TRUE
 )
 ```
@@ -397,7 +452,6 @@ r4ss::copy_SS_inputs(
   verbose = FALSE,
   recursive = TRUE
 )
-file.copy(fs::path(bridge_dir, "hake_control.ss"), fs::path(bridge_dir, "32-split-survey"), overwrite = TRUE)
 
 survey_age_comps <- survey_age_proportions_df |> dplyr::filter(year %in% 2017:2025, type == "echopop-net-correction") |>
   dplyr::select(-type) |>
@@ -431,6 +485,22 @@ inputs[["dat"]][["agecomp"]] <- rbind(
   ) |> dplyr::rename_with(~ colnames(inputs[["dat"]][["agecomp"]]))
 ) |>
   dplyr::arrange(-fleet, year)
+
+inputs[["ctl"]]$N_Block_Designs <- 1
+inputs[["ctl"]]$blocks_per_pattern <- 1
+inputs[["ctl"]]$Block_Design <- list(c(2017, 2025))
+inputs[["ctl"]]$Q_options$float <- 0
+inputs[["ctl"]]$Q_parms$PHASE[1] <- 1
+inputs[["ctl"]]$Q_parms$Block <- 1
+inputs[["ctl"]]$Q_parms$Block_Fxn <- 2
+inputs[["ctl"]]$Q_parms_tv <- inputs[["ctl"]]$Q_parms[, 1:7]
+inputs[["ctl"]]$age_selex_parms$Block[25:28] <- 1
+inputs[["ctl"]]$age_selex_parms$Block_Fxn[25:28] <- 2
+selex_tv <- inputs[["ctl"]]$age_selex_parms[25:28, 1:7]
+inputs[["ctl"]]$age_selex_parms_tv <- dplyr::bind_rows(
+  inputs[["ctl"]]$age_selex_parms_tv,
+  selex_tv
+)
 
 r4ss::SS_write(
   inputs,
