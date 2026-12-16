@@ -76,6 +76,7 @@ create_data_hake(
   "survey_age_proproportions_fn",
   "survey_age_proproportions.csv"
 )
+create_data_hake("survey_edna_index_fn", "survey-edna-index.csv")
 
 # Depth data ----
 create_data_hake("can_ft_bottom_depth_fn", "depth-can-ft-bottom.csv")

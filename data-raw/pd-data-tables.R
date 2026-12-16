@@ -371,6 +371,16 @@ create_data_hake(
   )
 )
 
+create_data_hake(
+  "survey_edna_index_df",
+  read_csv(
+    file.path(load_dir, "survey-edna-index.csv"),
+    col_types = cols(),
+    comment = "#",
+    show_col_types = FALSE
+  )
+)
+
 # Depth data ----
 # * Canada depths ----
 create_data_hake(
