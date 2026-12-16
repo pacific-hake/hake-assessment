@@ -10,11 +10,25 @@
 #'    for 16+?
 #' @param weight_at_age A data frame read in by [r4ss::SS_readwtatage()] for
 #'   the current year's model.
+#' @param age_repo A data frame of age data objects to include. Bind together
+#'   all age data sources which include year, number of fish,
+#    number of samples, and proportion by age 1-15 and label by sector.
 #' @author Kelli F. Johnson
 #' @return
 #' A data frame is returned that is appropriate for using in a Stock Synthesis
 #' data file for the age-composition section.
-calc_fishery_ages <- function(weight_at_age) {
+calc_fishery_ages <- function(
+  weight_at_age,
+  age_repo = dplyr::bind_rows(
+    "Canada Freezer-trawler" = can_ft_age_df,
+    "Canada Joint-venture" = can_jv_age_df,
+    "Canada Shoreside" = can_ss_age_df,
+    "U.S. Catcher-processor" = us_cp_age_df,
+    "U.S. Mothership" = us_ms_age_df,
+    "U.S. Shoreside" = us_sb_age_df,
+    .id = "sector"
+  )
+) {
   # convert the weight-at-age values from the model in a long table
   wtatage_repo <- weight_at_age |>
     dplyr::filter(fleet == 1) |>
@@ -33,18 +47,6 @@ calc_fishery_ages <- function(weight_at_age) {
       values_to = "catch",
       cols = -year
     )
-
-  # bind together all age data sources which include year, number of fish,
-  # number of samples, and proportion by age 1-15 and label by sector
-  age_repo <- dplyr::bind_rows(
-    "Canada Freezer-trawler" = can_ft_age_df,
-    "Canada Joint-venture" = can_jv_age_df,
-    "Canada Shoreside" = can_ss_age_df,
-    "U.S. Catcher-processor" = us_cp_age_df,
-    "U.S. Mothership" = us_ms_age_df,
-    "U.S. Shoreside" = us_sb_age_df,
-    .id = "sector"
-  )
 
   # 1. Join the catch and age data by sector and convert to a long data table
   # 2. Join the catch and age data with the weight-at-age estimates by age and year
