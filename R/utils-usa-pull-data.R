@@ -173,8 +173,8 @@ usa_pull_data <- function(
   pcatch <- usa_query_database(
     queryFilename = fs::path(sql_dir, "pcatch.sql"),
     db = "PACFIN",
-    uid = uid, #info[["username"]][["PacFIN"]],
-    pw = pw, #info[["password"]][["PacFIN"]],
+    uid = info[["username"]][["PacFIN"]],
+    pw = info[["password"]][["PacFIN"]],
     sp = "PWHT",
     start = start_year,
     end = end_year
@@ -198,8 +198,8 @@ usa_pull_data <- function(
       full.names = TRUE
     ),
     db = "PACFIN",
-    uid = uid, #info[["username"]][["PacFIN"]],
-    pw = pw, #info[["password"]][["PacFIN"]],
+    uid = info[["username"]][["PacFIN"]],
+    pw = info[["password"]][["PacFIN"]],
     sp = "PWHT",
     start = start_year,
     end = end_year
