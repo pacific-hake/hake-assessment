@@ -171,15 +171,15 @@ process_age_shore <- function(
   # This ends up removing all data prior to 1990 since all records are from
   # Washington state and are from PSMFC_CATCH_AREA_CODE 4A.
 
-  samples <- page |>
-    dplyr::filter(SAMPLE_YEAR %in% hake::get_data_yr()) |>
-    dplyr::group_by(SAMPLE_YEAR, SAMPLE_MONTH) |>
+  samples <- data |>
+    dplyr::filter(year %in% hake::get_data_yr()) |>
+    dplyr::group_by(year, SAMPLE_MONTH) |>
     dplyr::summarise(
-      num_age = sum(!is.na(AGE)),
-      num_length = sum(!is.na(FISH_LENGTH)),
-      num_weight = sum(!is.na(FISH_WEIGHT))
+      num_age = sum(!is.na(Age)),
+      num_length = sum(!is.na(lengthcm)),
+      num_weight = sum(!is.na(weightkg))
     ) |>
-    dplyr::rename(Year = SAMPLE_YEAR, month = SAMPLE_MONTH) |>
+    dplyr::rename(Year = year, month = SAMPLE_MONTH) |>
     utils::write.csv(
       file = fs::path(hakedata_wd(), "us-ss-sample-summary.csv"),
       row.names = FALSE,
@@ -509,13 +509,24 @@ tidy_bds_data <- function(
   ),
   years = as.numeric(format(Sys.time(), "%Y")) - 0:10
 ) {
-  shoreside <- page |>
+  clean_page <- pacfintools::cleanPacFIN(
+    Pdata = page,
+    # the older code kept S (special) samples as well (n = 285)
+    keep_sample_type = c("M", "C"),
+    keep_sample_method = "R",
+    keep_age_method = c("B", "BB", "S", "M", "U", ""),
+    # The older code also kept HKL (n = 133) and NET (n = 1)
+    keep_gears = c("TWL", "MID"),
+    clean = TRUE,
+    verbose = FALSE
+  )
+  shoreside <- clean_page |>
     dplyr::rename_all(tolower) |>
-    dplyr::filter(sample_year %in% years) |>
+    dplyr::filter(year %in% years) |>
     dplyr::mutate(
-      year = sample_year,
-      weight = fish_weight / 1000,
-      length = fish_length / 10,
+      year = year,
+      weight = weightkg,
+      length = lengthcm,
       survey_abbrev = "Shoreside",
       usability_code = 0,
       species_common_name = "pacific hake"
