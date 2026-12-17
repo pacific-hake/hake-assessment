@@ -19,14 +19,14 @@
 process_database <- function() {
   # Catch
   processed_catch_norpac <- process_catch_norpac(
-    years = 1991:hake::get_data_yr(),
+    years = 1991:hake::get_data_yr()
   )
   process_catch_pacfin()
 
   # Age composition
   age_norpac <- process_age_sea(
     years = 1991:hake::get_data_yr(),
-    ncatch = processed_catch_norpac
+    processed_ncatch = processed_catch_norpac
   )
   age_shore <- process_age_shore()
   tidy_bds_data()

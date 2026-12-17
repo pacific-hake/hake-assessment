@@ -21,14 +21,16 @@
 #'
 #' @export
 #'
-usa_query_database <- function(queryFilename,
-                    db,
-                    uid,
-                    pw = "",
-                    sp = " ",
-                    start = " ",
-                    end = " ",
-                    asis = FALSE) {
+usa_query_database <- function(
+  queryFilename,
+  db,
+  uid,
+  pw = "",
+  sp = " ",
+  start = " ",
+  end = " ",
+  asis = FALSE
+) {
   removeComments <- function(x, comment) {
     lines <- grep(comment, x)
     x[lines] <- unlist(lapply(
@@ -40,27 +42,37 @@ usa_query_database <- function(queryFilename,
     return(x)
   }
 
-  # make the query as a character string from the file in the sql directory
-  qq <- readLines(queryFilename)
-  # Remove comment lines
-  if (length(grep("REM", qq)) > 0) {
-    qq <- removeComments(qq, "REM")
-  }
-  if (length(grep("--", qq)) > 0) {
-    qq <- removeComments(qq, "--")
-  }
-  # Make appropriate substitutions
-  sp <- paste0("'", paste(sp, collapse = "','"), "'")
-  qq <- gsub("&sp", sp, qq)
-  qq <- gsub("&beginyr", start, qq)
-  qq <- gsub("&endyr", end, qq)
-  query <- paste(qq, collapse = " ")
+  if (!queryFilename == "pacfin-bds") {
+    # make the query as a character string from the file in the sql directory
+    qq <- readLines(queryFilename)
+    # Remove comment lines
+    if (length(grep("REM", qq)) > 0) {
+      qq <- removeComments(qq, "REM")
+    }
+    if (length(grep("--", qq)) > 0) {
+      qq <- removeComments(qq, "--")
+    }
+    # Make appropriate substitutions
+    sp <- paste0("'", paste(sp, collapse = "','"), "'")
+    qq <- gsub("&sp", sp, qq)
+    qq <- gsub("&beginyr", start, qq)
+    qq <- gsub("&endyr", end, qq)
+    query <- paste(qq, collapse = " ")
 
-  # get data from the database
-  stopifnot(require("RODBC", quietly = TRUE))
-  database <- RODBC::odbcConnect(dsn = db, uid = uid, pw = pw)
-  on.exit(RODBC::odbcClose(database))
-  out <- RODBC::sqlQuery(database, query, as.is = asis)
+    # get data from the database
+    stopifnot(require("RODBC", quietly = TRUE))
+    database <- RODBC::odbcConnect(dsn = db, uid = uid, pw = pw)
+    on.exit(RODBC::odbcClose(database))
+    out <- RODBC::sqlQuery(database, query, as.is = asis)
+  } else {
+    out <- pacfintools::PullBDS.PacFIN(
+      pacfin_species_code = "PWHT",
+      username = uid,
+      password = pw,
+      savedir = NULL,
+      verbose = FALSE
+    )
+  }
 
   return(out)
 }

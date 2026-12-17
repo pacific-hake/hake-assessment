@@ -87,6 +87,7 @@ Suggests:
   date,
   ggpubr,
   graphics,
+  pacfintools,
   rmarkdown,
   sdmTMB,
   shinystan,
@@ -97,6 +98,7 @@ Remotes:
   hughjonesd/ggmagnify,
   pbs-assess/gfdata,
   pbs-assess/gfplot,
+  pfmc-assessments/pacfintools,
   r4ss/r4ss,
   ropensci/rnaturalearth,
   ropensci/rnaturalearthhires

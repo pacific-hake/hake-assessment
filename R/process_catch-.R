@@ -99,23 +99,9 @@ process_catch_norpac <- function(
   years = 2008:hake::get_data_yr(),
   savedir = hakedata_wd()
 ) {
-  # Setup the environment
-  args <- list(
-    width = 6.5,
-    height = 4.5,
-    pointsize = 10,
-    units = "in",
-    res = 600
-  )
   oldop <- options()$warn
   options(warn = -1)
   on.exit(options(warn = oldop), add = TRUE)
-
-  # File management
-  fs::dir_create(
-    path = fs::path(savedir, "Figures"),
-    recurse = TRUE
-  )
 
   out_ncatch <- ncatch |>
     dplyr::mutate(
@@ -136,8 +122,6 @@ process_catch_norpac <- function(
       # ByCatch (kg)
       ByCatch = OFFICIAL_TOTAL_CATCHkg - EXTRAPOLATED_WEIGHT
     ) |>
-    # TODO: remove these filters when we want all the data and when the NA year
-    #       is fixed
     dplyr::filter(!is.na(year), year %in% years) |>
     dplyr::group_by(year, month, SPECIES == species_norpac, VESSEL_TYPE) |>
     dplyr::mutate(
@@ -158,14 +142,17 @@ process_catch_norpac <- function(
     ) |>
     dplyr::ungroup()
 
+  # Filter down the data to 2008+ because the early data have a large number of
+  # groupings where confidentiality is not met and this function runs for a
+  # VERY long time.
+  filter_out_ncatch <- out_ncatch |> dplyr::filter(year > 2007)
   # Find monthly rate for un-sampled tows and multiply times OFFICIAL_CATCH
   # to get the amount of hake in the tow based on average bycatch rate
   # bycatch rates are VESSEL_TYPE specific as of 2019 assessment
-
   # Shift month by 1 if there are not three vessels in a grouping
-  test <- calculate_is_confidential(out_ncatch)[1, ]
+  test <- calculate_is_confidential(filter_out_ncatch)[1, ]
   while (NROW(test) >= 1) {
-    out_ncatch <- out_ncatch |>
+    filter_out_ncatch <- filter_out_ncatch |>
       dplyr::mutate(
         month = ifelse(
           year %in%
@@ -177,7 +164,7 @@ process_catch_norpac <- function(
         ),
         month = ifelse(month < 5, 5, month)
       )
-    test <- calculate_is_confidential(out_ncatch)
+    test <- calculate_is_confidential(filter_out_ncatch)
     if (NROW(test) == 0) {
       break
     } else {
@@ -186,7 +173,7 @@ process_catch_norpac <- function(
   }
 
   # Get monthly summaries by at-sea fleet to save to *catch-by-month.csv files
-  monthly_sum <- out_ncatch |>
+  monthly_sum <- filter_out_ncatch |>
     dplyr::filter(SPECIES == species_norpac) |>
     dplyr::group_by(Sector, vesseltype, month, year) |>
     dplyr::summarize(catch = sum(catch, na.rm = TRUE)) |>
@@ -248,12 +235,9 @@ process_catch_norpac <- function(
     row.names = FALSE
   )
 
-  # catch rate
-  # FIXME: Ensure that n_year_months_type is being calculated correctly because
-  #        it is currently taking out all CP years.
   data_rate <- hcatch |>
     dplyr::filter(vesseltype %in% c("CP", "MS")) |>
-    dplyr::group_by(year, months, vesseltype) %>%
+    dplyr::group_by(year, months, vesseltype) |>
     dplyr::ungroup() |>
     tidyr::nest(gg = -"vesseltype") |>
     mutate_at(
@@ -273,7 +257,7 @@ process_catch_norpac <- function(
         .f = \(x, y) utils::write.csv(x = x, file = y, row.names = FALSE)
       )
     )
-  return(out_ncatch)
+  return(hcatch)
 }
 
 #' Print summaries and figures for catches from PacFIN
@@ -308,7 +292,7 @@ process_catch_pacfin <- function(
       month,
       year
     ) |>
-    dplyr::summarise(catch = sum(MT, na.rm = TRUE)) |>
+    dplyr::summarise(catch = sum(RMT, na.rm = TRUE)) |>
     dplyr::arrange(sector, year, month) |>
     dplyr::ungroup()
 
@@ -336,16 +320,15 @@ process_catch_pacfin <- function(
   # Look at tribal catch in shoreside (already added in above)
   utils::write.table(
     x = pcatch |>
-      dplyr::filter(FLEET == "TI") |>
+      dplyr::filter(FLEET_CODE == "TI") |>
       dplyr::group_by(month, year) |>
       dplyr::summarize(
-        catch = round(sum(MT, na.rm = TRUE), 5),
+        catch = round(sum(RMT, na.rm = TRUE), 5),
         n_v = dplyr::n_distinct(VESSEL_ID)
       ) |>
       dplyr::mutate(
         catch = ifelse(n_v < 3, NA_real_, catch)
       ) |>
-      #dplyr::select(-n_v) |>
       dplyr::arrange(year, month) |>
       dplyr::ungroup(),
     file = file.path(savedir, "us-ti-catch-by-month.csv"),

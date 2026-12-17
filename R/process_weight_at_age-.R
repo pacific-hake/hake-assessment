@@ -29,8 +29,20 @@ process_weight_at_age_survey <- function(savedir = hakedata_wd()) {
 #' @author Kelli F. Johnson
 #'
 process_weight_at_age_us <- function(savedir = hakedata_wd()) {
-  base::load(file.path(savedir, "extractedData", "nages.Rdat"))
-  base::load(file.path(savedir, "extractedData", "page.Rdat"))
+  nages <- get_local("nages.Rdat")
+  page <- get_local("page.Rdat")
+
+  page <- pacfintools::cleanPacFIN(
+    Pdata = page,
+    # the older code kept S (special) samples as well (n = 285)
+    keep_sample_type = c("M", "C"),
+    keep_sample_method = "R",
+    keep_age_method = c("B", "BB", "S", "M", "U", ""),
+    # The older code also kept HKL (n = 133) and NET (n = 1)
+    keep_gears = c("TWL", "MID"),
+    clean = TRUE,
+    verbose = FALSE
+  )
   final_data <- dplyr::bind_rows(
     US_atsea = nages |>
       dplyr::rename(
@@ -46,14 +58,14 @@ process_weight_at_age_us <- function(savedir = hakedata_wd()) {
       dplyr::select(Weight_kg, Sex, Age_yrs, Length_cm, Month, Year),
     US_shore = page |>
       dplyr::rename(
-        Sex = "SEX",
-        Age_yrs = "AGE",
+        Sex = "SEX_CODE",
+        Age_yrs = "Age",
         Month = "SAMPLE_MONTH",
         Year = "SAMPLE_YEAR"
       ) |>
       dplyr::mutate(
-        Weight_kg = FISH_WEIGHT / 1000,
-        Length_cm = FISH_LENGTH / 10
+        Weight_kg = weightkg,
+        Length_cm = lengthcm
       ) |>
       dplyr::select(Weight_kg, Sex, Age_yrs, Length_cm, Month, Year),
     .id = "Source"

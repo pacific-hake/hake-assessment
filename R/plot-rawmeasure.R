@@ -53,38 +53,72 @@ plot_raw_age <- function(
     ) +
     xlim(xlim_weight) +
     xlab("Weight (kg)")
-
-  gg <- ggplot(
-    page[page$SAMPLE_YEAR %in% years, ],
-    aes(group = factor(.data[["SAMPLE_YEAR"]]), na.rm = TRUE)
-  ) +
-    ylab("Shoreside") +
-    labs(col = "Year") +
-    plot_theme() +
-    theme(legend.position = c(0.85, 0.55)) +
-    scale_color_manual(values = plot_colour(n = length(years)))
   g3 <- gg +
     geom_line(
       stat = "density",
       aes(
-        x = .data[["FISH_LENGTH"]] / 10,
+        x = .data[["AGE"]],
         y = after_stat(scaled),
-        col = factor(.data[["SAMPLE_YEAR"]])
+        col = factor(.data[["Year"]])
       )
     ) +
-    xlim(xlim_length) +
-    xlab("Length (cm)")
+    xlim(c(0, 20)) +
+    xlab("Age (years)")
+
+  page_cleaned <- pacfintools::cleanPacFIN(
+    Pdata = page,
+    # the older code kept S (special) samples as well (n = 285)
+    keep_sample_type = c("M", "C"),
+    keep_sample_method = "R",
+    keep_age_method = c("B", "BB", "S", "M", "U", ""),
+    # The older code also kept HKL (n = 133) and NET (n = 1)
+    keep_gears = c("TWL", "MID"),
+    clean = TRUE,
+    verbose = FALSE
+  )
+
+  gg <- ggplot(
+    page_cleaned[page_cleaned$year %in% years, ],
+    aes(group = factor(.data[["year"]]), na.rm = TRUE)
+  ) +
+    ylab("Shoreside") +
+    labs(col = "Year") +
+    plot_theme() +
+    theme(legend.position = c(0.90, 0.55)) +
+    scale_color_manual(values = plot_colour(n = length(years)))
   g4 <- gg +
     geom_line(
       stat = "density",
       aes(
-        x = .data[["FISH_WEIGHT"]] / 1000,
+        x = .data[["lengthcm"]],
         y = after_stat(scaled),
-        col = factor(.data[["SAMPLE_YEAR"]])
+        col = factor(.data[["year"]])
+      )
+    ) +
+    xlim(xlim_length) +
+    xlab("Length (cm)")
+  g5 <- gg +
+    geom_line(
+      stat = "density",
+      aes(
+        x = .data[["weightkg"]],
+        y = after_stat(scaled),
+        col = factor(.data[["year"]])
       )
     ) +
     xlim(xlim_weight) +
     xlab("Weight (kg)")
+  g6 <- gg +
+    geom_line(
+      stat = "density",
+      aes(
+        x = .data[["Age"]],
+        y = after_stat(scaled),
+        col = factor(.data[["year"]])
+      )
+    ) +
+    xlim(c(0, 20)) +
+    xlab("Age (years)")
 
   ignore <- mapply(
     ggplot2::ggsave,
@@ -94,11 +128,14 @@ plot_raw_age <- function(
       c(
         "raw_length_AtSea.png",
         "raw_weight_AtSea.png",
+        "raw_age_AtSea.png",
         "raw_length_shore.png",
-        "raw_weight_shore.png"
+        "raw_weight_shore.png",
+        "raw_age_shore.png"
       )
     ),
-    plot = list(g1, g2, g3, g4),
+    bg = "white",
+    plot = list(g1, g2, g3, g4, g5, g6),
     MoreArgs = list(width = 7, height = 2.5)
   )
 }
