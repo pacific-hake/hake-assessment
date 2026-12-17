@@ -220,10 +220,10 @@ colnames(fishery_age_composition) <- colnames(inputs[["dat"]][["agecomp"]])
 inputs[["dat"]][["agecomp"]] <- dplyr::bind_rows(
   dplyr::filter(
     inputs[["dat"]][["agecomp"]],
-    !(fleet == 1 & year >= 2008)
+    !(fleet == 1 & year %in% 2008:2025)
   ),
   fishery_age_composition |>
-    dplyr::filter(year < current_yr - 1, year >= 2008)
+    dplyr::filter(year < current_yr - 1, year %in% 2008:2024)
 ) |>
   dplyr::arrange(-fleet, year)
 
@@ -266,10 +266,10 @@ colnames(fishery_age_composition) <- colnames(inputs[["dat"]][["agecomp"]])
 inputs[["dat"]][["agecomp"]] <- dplyr::bind_rows(
   dplyr::filter(
     inputs[["dat"]][["agecomp"]],
-    !(fleet == 1 & year >= 1991)
+    !(fleet == 1 & year %in% 1991:2024)
   ),
   fishery_age_composition |>
-    dplyr::filter(year < current_yr - 1, year >= 1991)
+    dplyr::filter(year < current_yr - 1, year %in% 1991:2024)
 ) |>
   dplyr::arrange(-fleet, year)
 
@@ -524,7 +524,7 @@ r4ss::SS_write(
 )
 ```
 
-```{r split-survey, eval = FALSE}
+```{r update-survey-data, eval = FALSE}
 r4ss::copy_SS_inputs(
   dir.old = fs::path(bridge_dir, "50-add-fishery-ages"),
   dir.new = fs::path(bridge_dir, "60-add-survey-net-correction"),
@@ -595,9 +595,10 @@ inputs[["ctl"]]$blocks_per_pattern <- 1
 inputs[["ctl"]]$Block_Design <- list(c(2017, 2025))
 inputs[["ctl"]]$Q_options$float <- 0
 inputs[["ctl"]]$Q_parms$PHASE[1] <- 1
-inputs[["ctl"]]$Q_parms$Block <- 1
-inputs[["ctl"]]$Q_parms$Block_Fxn <- 2
-inputs[["ctl"]]$Q_parms_tv <- inputs[["ctl"]]$Q_parms[, 1:7]
+# Can not add a block to the added CV...
+inputs[["ctl"]]$Q_parms$Block[1] <- 1
+inputs[["ctl"]]$Q_parms$Block_Fxn[1] <- 2
+inputs[["ctl"]]$Q_parms_tv <- inputs[["ctl"]]$Q_parms[1, 1:7]
 inputs[["ctl"]]$age_selex_parms$Block[25:28] <- 1
 inputs[["ctl"]]$age_selex_parms$Block_Fxn[25:28] <- 2
 selex_tv <- inputs[["ctl"]]$age_selex_parms[25:28, 1:7]
@@ -650,22 +651,27 @@ inputs[["dat"]][["CPUE"]] <- rbind(
   edna_index
 ) |>
   dplyr::arrange(index, year)
-inputs[["dat"]][["len_info"]] <- cbind(
+add <- inputs[["dat"]][["len_info"]][2, ] 
+rownames(add) <- "eDNA"
+inputs[["dat"]][["len_info"]] <- rbind(
   inputs[["dat"]][["len_info"]],
-  inputs[["dat"]][["len_info"]][2, ]
+  add 
 )
+add <- inputs[["dat"]][["age_info"]][2, ] 
+rownames(add) <- "eDNA"
 inputs[["dat"]][["age_info"]] <- rbind(
   inputs[["dat"]][["age_info"]],
-  inputs[["dat"]][["age_info"]][2, ] |> dplyr::mutate(ParmSelect = 0)
+  add |> dplyr::mutate(ParmSelect = 0)
 )
 
 inputs[["ctl"]][["Q_options"]] <- rbind(
   inputs[["ctl"]][["Q_options"]],
-  inputs[["ctl"]][["Q_options"]] |> dplyr::mutate(fleet = 3)
+  inputs[["ctl"]][["Q_options"]] |> dplyr::mutate(fleet = 3, float = 1)
 )
 inputs[["ctl"]][["Q_parms"]] <- rbind(
   inputs[["ctl"]][["Q_parms"]],
-  inputs[["ctl"]][["Q_parms"]]
+  inputs[["ctl"]][["Q_parms"]][1, ] |> dplyr::mutate(PHASE = -1, Block = 0, Block_Fxn = 0),
+  inputs[["ctl"]][["Q_parms"]][2, ]
 )
 inputs[["ctl"]][["size_selex_types"]] <- rbind(
   inputs[["ctl"]][["size_selex_types"]],
