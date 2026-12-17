@@ -84,8 +84,8 @@ usa_pull_data <- function(
   password_file,
   start_year = 1900,
   end_year = get_data_yr(),
-  save_dir = fs::path(here::here(), "data-tables")) {
-
+  save_dir = fs::path(here::here(), "data-tables")
+) {
   # File management
   sql_dir <- system.file("extdata", "sql", package = "hake")
   info <- usa_get_passwords(password_file = password_file)
@@ -114,7 +114,8 @@ usa_pull_data <- function(
     db = "NORPAC",
     uid = info[["username"]][["NORPAC"]],
     pw = info[["password"]][["NORPAC"]],
-    start = start_year, end = end_year
+    start = start_year,
+    end = end_year
   )
   localsave(ncatch, "ncatch", save_dir)
 
@@ -172,8 +173,8 @@ usa_pull_data <- function(
   pcatch <- usa_query_database(
     queryFilename = fs::path(sql_dir, "pcatch.sql"),
     db = "PACFIN",
-    uid = info[["username"]][["PacFIN"]],
-    pw = info[["password"]][["PacFIN"]],
+    uid = uid, #info[["username"]][["PacFIN"]],
+    pw = pw, #info[["password"]][["PacFIN"]],
     sp = "PWHT",
     start = start_year,
     end = end_year
@@ -197,25 +198,30 @@ usa_pull_data <- function(
       full.names = TRUE
     ),
     db = "PACFIN",
-    uid = info[["username"]][["PacFIN"]],
-    pw = info[["password"]][["PacFIN"]],
+    uid = uid, #info[["username"]][["PacFIN"]],
+    pw = pw, #info[["password"]][["PacFIN"]],
     sp = "PWHT",
     start = start_year,
     end = end_year
   ) |>
+    # there are unique age read in WA in 2026 that were accidentally
+    # denoted as age sequence number 3 (e.g. not double/triple reads)
+    dplyr::filter(AGE_SEQUENCE_NUMBER %in% c(NA, 1, 3)) |>
     dplyr::mutate(
       # Convert weight to g
-      FISH_WEIGHT = FISH_WEIGHT * ifelse(
-        test = FISH_WEIGHT_UNITS %in% c("LBS", "P"),
-        yes = pound_to_gram,
-        no = 1
-      ),
+      FISH_WEIGHT = FISH_WEIGHT *
+        ifelse(
+          test = FISH_WEIGHT_UNITS %in% c("LBS", "P"),
+          yes = pound_to_gram,
+          no = 1
+        ),
       FISH_WEIGHT = ifelse(FISH_WEIGHT == 0, NA, FISH_WEIGHT),
-      FISH_LENGTH = FISH_LENGTH * ifelse(
-        test = FISH_LENGTH_UNITS %in% c("CM"),
-        yes = 10,
-        no = 1
-      ),
+      FISH_LENGTH = FISH_LENGTH *
+        ifelse(
+          test = FISH_LENGTH_UNITS %in% c("CM"),
+          yes = 10,
+          no = 1
+        ),
       FISH_WEIGHT_UNITS = ifelse(
         test = FISH_WEIGHT_UNITS %in% c("LBS", "P"),
         yes = "G",
@@ -243,7 +249,7 @@ usa_pull_data <- function(
     pspec <- pspec[!duplicated(pspec[, "YEAR"]), ]
   }
   localsave(pspec, "pspec", save_dir)
- 
+
   # Return the environment
   e1 <- new.env()
   assign("nages", nages, envir = e1)
