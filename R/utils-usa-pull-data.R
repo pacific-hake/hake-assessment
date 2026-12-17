@@ -120,19 +120,6 @@ usa_pull_data <- function(
   localsave(ncatch, "ncatch", save_dir)
 
   # NORPAC age and weight data
-  # TODO: determine if nweight is used at all
-  nweight <- usa_query_database(
-    queryFilename = fs::path(sql_dir, "nweight.sql"),
-    db = "NORPAC",
-    uid = info[["username"]][["NORPAC"]],
-    pw = info[["password"]][["NORPAC"]],
-    sp = as.character(species_norpac),
-    start = start_year,
-    end = end_year
-  )
-  localsave(nweight, "nweight", save_dir)
-
-  # NORPAC age and weight data
   # Age and weight data from squash table
   atsea.ages <- usa_query_database(
     queryFilename = fs::path(sql_dir, "nages_domestic.sql"),
@@ -228,7 +215,6 @@ usa_pull_data <- function(
   # Return the environment
   e1 <- new.env()
   assign("nages", nages, envir = e1)
-  assign("nweight", nweight, envir = e1)
   assign("ncatch", ncatch, envir = e1)
   assign("pcatch", pcatch, envir = e1)
   assign("page", page, envir = e1)
