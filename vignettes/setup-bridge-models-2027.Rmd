@@ -664,10 +664,10 @@ edna_index <- survey_edna_index_df |>
 inputs[["dat"]][["Nfleets"]] <- 3
 inputs[["dat"]][["fleetinfo"]] <- rbind(
   inputs[["dat"]][["fleetinfo"]],
-  c(3, 1, 1, 2, 0, "eDNA"))
+  c(3, 1, 1, 1, 0, "eDNA"))
 inputs[["dat"]][["CPUEinfo"]] <- rbind(
   inputs[["dat"]][["CPUEinfo"]],
-  c(3, 1, 0, 0)
+  c(3, 1, 2, 0)
 )
 inputs[["dat"]][["CPUE"]] <- rbind(
   inputs[["dat"]][["CPUE"]],
@@ -689,12 +689,11 @@ inputs[["dat"]][["age_info"]] <- rbind(
 
 inputs[["ctl"]][["Q_options"]] <- rbind(
   inputs[["ctl"]][["Q_options"]],
-  inputs[["ctl"]][["Q_options"]] |> dplyr::mutate(fleet = 3, float = 1)
+  inputs[["ctl"]][["Q_options"]] |> dplyr::mutate(fleet = 3, extra_se = 0, float = 1)
 )
 inputs[["ctl"]][["Q_parms"]] <- rbind(
   inputs[["ctl"]][["Q_parms"]],
-  inputs[["ctl"]][["Q_parms"]][1, ] |> dplyr::mutate(PHASE = -1, Block = 0, Block_Fxn = 0),
-  inputs[["ctl"]][["Q_parms"]][2, ]
+  inputs[["ctl"]][["Q_parms"]][1, ] |> dplyr::mutate(PHASE = -1, Block = 0, Block_Fxn = 0)
 )
 inputs[["ctl"]][["size_selex_types"]] <- rbind(
   inputs[["ctl"]][["size_selex_types"]],
