@@ -46,7 +46,21 @@ table_sampling_by_month(
 \begin{center}\textbf{At-Sea}\end{center}
 ```{r us-atsea-sampling-summary, results = "asis"}
 d <- tibble(read.csv(here::here("data-tables", "us-atsea-sample-summary.csv")))
-table_sampling_by_month(d = d |> dplyr::select(-Year),
+colsums <- apply(d[, c("num_age",
+                       "num_length",
+                       "num_weight")],
+                 2,
+                 sum, na.rm = TRUE)
+
+colsums_row <- tibble(month = "Total",
+                      num_age = colsums["num_age"],
+                      num_length = colsums["num_length"],
+                      num_weight = colsums["num_weight"])
+df <- d |> dplyr::select(-Year) |>
+  dplyr::mutate(month = as.character(month)) |>
+  bind_rows(colsums_row) |>
+  mutate(across(everything(), ~{ifelse(is.na(.x), "--", .x)}))
+table_sampling_by_month(d = df,
                         font_size = 8,
                         header_font_size = 9)
 ```
@@ -56,7 +70,21 @@ table_sampling_by_month(d = d |> dplyr::select(-Year),
 \begin{center}\textbf{Shore-based}\end{center}
 ```{r us-sb-sampling-summary, results = "asis"}
 d <- tibble(read.csv(here::here("data-tables", "us-ss-sample-summary.csv")))
-table_sampling_by_month(d = d |> dplyr::select(-Year),
+colsums <- apply(d[, c("num_age",
+                       "num_length",
+                       "num_weight")],
+                 2,
+                 sum, na.rm = TRUE)
+
+colsums_row <- tibble(month = "Total",
+                      num_age = colsums["num_age"],
+                      num_length = colsums["num_length"],
+                      num_weight = colsums["num_weight"])
+df <- d |> dplyr::select(-Year) |>
+  dplyr::mutate(month = as.character(month)) |>
+  bind_rows(colsums_row) |>
+  mutate(across(everything(), ~{ifelse(is.na(.x), "--", .x)}))
+table_sampling_by_month(d = df ,
                         font_size = 8,
                         header_font_size = 9)
 ```

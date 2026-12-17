@@ -16,7 +16,7 @@ load_extra_mcmc_repfiles(
 \arguments{
 \item{dr}{The directory to load from}
 
-\item{file_pat}{A regular expression used by \code{\link[=grrep]{grrep()}} to find the files
+\item{file_pat}{A regular expression used by \code{\link[=grep]{grep()}} to find the files
 in the directory}
 
 \item{progress_n}{Report every time this many files are read in}

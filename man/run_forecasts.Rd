@@ -23,7 +23,7 @@ run_forecasts(
 this will be \link{ss_executable}. If run from the context of of the \link[bookdown:bookdown]{bookdown}
 document, this will be set as a YAML key/tag}
 
-\item{...}{Arguments passed to \code{\link[=fetch_ct_levels]{fetch_ct_levels()}}}
+\item{...}{Arguments passed to \code{\link[=load_ct_levels]{load_ct_levels()}}}
 }
 \value{
 \code{\link[base:invisible]{base::invisible()}}

@@ -9,7 +9,7 @@ canada_extract_fleet_catch(lst)
 }
 \arguments{
 \item{lst}{a list of three data frames as returned by
-\code{\link[=load_catch_data_canada]{load_catch_data_canada()}}}
+\code{\link[=canada_load_catch_data]{canada_load_catch_data()}}}
 }
 \value{
 A list of three data frames, one for each gear: Freezer trawlers,

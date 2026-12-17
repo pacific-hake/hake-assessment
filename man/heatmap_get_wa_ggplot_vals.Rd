@@ -18,8 +18,8 @@ frame along with \code{age} and \code{yr}}
 If the wrong layer is chosen, the data frame will contain only \code{age}
 and \code{yr} because the column names were not found}
 
-\item{...}{Arguments to pass to \code{\link[=plot_weight_at_age_heatmap]{plot_weight_at_age_heatmap()}} and
-\code{\link[=heatmap_extract_wa]{heatmap_extract_wa()}}}
+\item{...}{Arguments to pass to \code{\link[=plot_heatmap_weight_at_age_]{plot_heatmap_weight_at_age_()}} and
+\code{\link[=heatmap_extract_sample_size]{heatmap_extract_sample_size()}}}
 }
 \value{
 A data frame containing \code{age}, \code{yr}, and the columns listed

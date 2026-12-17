@@ -21,7 +21,7 @@ create_depth_by_year_csv_files(
 )
 }
 \arguments{
-\item{d}{Output from \code{\link[=load_spatial_catch_data]{load_spatial_catch_data()}}}
+\item{d}{Output from fishing depth data object \code{can_depth_rds_fn}}
 
 \item{col_name_depth}{The name of the column in the data frame \code{d} that
 contains the depths}

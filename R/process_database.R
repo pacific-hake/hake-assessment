@@ -11,18 +11,24 @@
 #' Then the age data are processed using
 #' * [process_age_sea()]
 #' * [process_age_shore()]
-#' * [plot_raw_ages()]
+#' * [plot_raw_age()]
 #' Then the weight-at-age data are processed using
 #' * [process_weight_at_age_survey()]
 #' * [process_weight_at_age_us()]
 #' @family process
 process_database <- function() {
   # Catch
-  processed_catch_norpac <- process_catch_norpac()
+  processed_catch_norpac <- process_catch_norpac(
+    years = 1991:hake::get_data_yr()
+  )
   process_catch_pacfin()
 
   # Age composition
-  age_norpac <- process_age_sea(processed_ncatch = processed_catch_norpac)
+  age_norpac <- process_age_sea(
+    years = 1991:hake::get_data_yr(),
+    processed_ncatch = processed_catch_norpac
+  )
   age_shore <- process_age_shore()
+  tidy_bds_data()
   plot_raw_age()
 }

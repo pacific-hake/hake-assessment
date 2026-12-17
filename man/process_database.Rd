@@ -19,7 +19,7 @@ First the catch is processed using
 Then the age data are processed using
 \item \code{\link[=process_age_sea]{process_age_sea()}}
 \item \code{\link[=process_age_shore]{process_age_shore()}}
-\item \code{\link[=plot_raw_ages]{plot_raw_ages()}}
+\item \code{\link[=plot_raw_age]{plot_raw_age()}}
 Then the weight-at-age data are processed using
 \item \code{\link[=process_weight_at_age_survey]{process_weight_at_age_survey()}}
 \item \code{\link[=process_weight_at_age_us]{process_weight_at_age_us()}}

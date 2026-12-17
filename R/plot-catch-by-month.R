@@ -27,7 +27,11 @@
 #' @param point_size The size of the points
 #' @param point_stroke The stroke value for the points
 #' @param title_font_size Size of the title text for each panel
-
+#' @param ax_title_x Font size for the x-axis title
+#' @param ax_title_y Font size for the y-axis title
+#' @param ax_text_x Font size for the x-axis tick labels
+#' @param ax_text_y Font size for the y-axis tick labels
+#'
 #' @return A [ggplot2::ggplot()] object
 #' @export
 plot_catch_by_month <- function(catch_lst,
@@ -59,8 +63,8 @@ plot_catch_by_month <- function(catch_lst,
 
   if(type == "quota"){
     if(is.null(quota_lst)){
-      stop("You provided `quota` as the `type` and the data frame containing ",
-           "quotas `quota_df` is `NULL`")
+      stop("You provided `quota` as the `type` and the list containing ",
+           "quotas `quota_lst` is `NULL`")
     }
     if(length(quota_lst) != length(catch_lst)){
       stop("The `quota_lst` list has a different length than the ",
@@ -69,44 +73,38 @@ plot_catch_by_month <- function(catch_lst,
   }
 
   if(length(catch_lst) != length(names_lst)){
-    warning("`names_lst` is not te same length as `catch_lst. Using ",
+    warning("`names_lst` is not the same length as `catch_lst`. Using ",
             "default panel titles")
     names_lst <- as.list(paste0("Fishery ", seq(1, length(catch_lst))))
   }
   colors <- plot_color(yrs[2] - yrs[1] + 1)
 
   # Plot a single catch plot
-  #
-  # @param d The data frame to plot
-  # @param type The type of plot to produce
-  # @param leg_pos A vector of two values for x/y location of the legend
-  # or "non" for no legend
-  # @param title The text to use for the panel title
-  #
-  # @return A [ggplot2::ggplot()] object
   plot_single_panel <- function(d,
                                 type = type,
                                 leg_pos = leg_pos,
-                                title = "",
-                                quota = NULL){
+                                title = ""){
 
     if(type == "proportion"){
       d <- d |>
         group_by(year) |>
-        mutate(catch = cumsum(catch) / sum(catch))
+        mutate(catch = cumsum(catch) / sum(catch)) |>
+        ungroup()
     }
     if(type == "cumulative"){
       d <- d |>
         group_by(year) |>
-        mutate(catch = cumsum(catch))
+        mutate(catch = cumsum(catch)) |>
+        ungroup()
     }
     if(type == "quota"){
-      if(is.null(quota)){
-        stop("`quota` is `NULL` in `plot_single_panel()`")
+      if(!"quota" %in% names(d)){
+        stop("`quota` column is missing in `plot_single_panel()`")
       }
       d <- d |>
         group_by(year) |>
-        mutate(catch = cumsum(catch) / quota * 1000)
+        mutate(catch = cumsum(catch) / quota * scale) |>
+        ungroup()
     }
 
     x_breaks <- 1:12
@@ -164,16 +162,6 @@ plot_catch_by_month <- function(catch_lst,
     g
   }
 
-  if(!is.null(quota_lst)){
-    # This will be the quotas for the last year by sector, in the same order
-    # as `names_lst`
-    quotas_last_yr_by_sector <- map_dbl(quota_lst, ~{
-      .x |>
-        dplyr::filter(Year == yrs[2]) |>
-        pull(2)
-    })
-  }
-
   p <- imap(catch_lst, function(d, ind){
     if(!"month" %in% names(d)){
       # Canadian tables are width-wise not long-wise, so make them long
@@ -190,17 +178,30 @@ plot_catch_by_month <- function(catch_lst,
       mutate(catch = catch / scale) |>
       complete(year = year, month = 1:12, fill = list(catch = 0))
 
+    if(type == "quota"){
+      q_df <- quota_lst[[ind]] |>
+        select(1:2) |>
+        setNames(c("year", "quota")) |>
+        dplyr::filter(year %in% yrs[1]:yrs[2]) |>
+        mutate(year = factor(year, levels = levels(d$year)))
+
+      if(any(is.na(q_df$quota)) || nrow(q_df) < length(levels(d$year))){
+        warning("Missing quota values for one or more years in `quota_lst[[",
+                ind, "]]` (", names_lst[[ind]], ")")
+      }
+
+      d <- d |>
+        left_join(q_df, by = "year")
+    }
+
     if(ind != 1){
       leg_pos <- "none"
     }
 
     plot_single_panel(d,
-                      type,
+                      type = type,
                       leg_pos = leg_pos,
-                      title = names_lst[[ind]],
-                      quota = ifelse(type == "quota",
-                                     quotas_last_yr_by_sector[ind],
-                                     NULL))
+                      title = names_lst[[ind]])
   })
 
   if(!is.null(disclaimer_text)){

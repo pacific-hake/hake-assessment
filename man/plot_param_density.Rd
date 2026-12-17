@@ -70,7 +70,7 @@ Positive means move right. Only used if \code{show_med_label} is \code{TRUE}}
 \item{label_y_offset}{A y-axis offset to move the median label to,
 Positive means move up. Only used if \code{show_med_label} is `TRUE}
 
-\item{...}{Arguments to pass to \code{\link[=theme_axis_text]{theme_axis_text()}}}
+\item{...}{Additional plotting arguments}
 
 \item{show_med_digits}{Number of decimal places to show in the median label.
 Only used if \code{show_med_label} is \code{TRUE}}

@@ -22,7 +22,7 @@ plot_age_by_month(
 \item{yr}{Year of data to plot}
 }
 \value{
-A \code{\link[=ggplot2:ggplot]{ggplot2:ggplot()}} object
+A \code{\link[ggplot2:ggplot]{ggplot2::ggplot()}} object
 }
 \description{
 Plot the Canadian age by month and fleet

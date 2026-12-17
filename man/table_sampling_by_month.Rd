@@ -31,6 +31,8 @@ rightmost columns (all the value columns)}
 
 \item{vert_spacing}{The vertical spacing between newlines for this font.
 If \code{NULL} this will be calculated as \code{header_font_size * header_vert_scale}}
+
+\item{...Additional}{arguments}
 }
 \value{
 A list of the same length as \code{fleet_lst} of data frames, explained

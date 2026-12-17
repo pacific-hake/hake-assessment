@@ -9,17 +9,13 @@
 #' @param layer_ind A number identifying which layer to look for `col_nms` in.
 #' If the wrong layer is chosen, the data frame will contain only `age`
 #' and `yr` because the column names were not found
-#' @param ... Arguments to pass to [plot_weight_at_age_heatmap()] and
-#' [heatmap_extract_wa()]
+#' @param ... Arguments to pass to [plot_heatmap_weight_at_age_()] and
+#' [heatmap_extract_sample_size()]
 #'
 #' @return A data frame containing `age`, `yr`, and the columns listed
 #' in `col_nms` if they exist in layer `layer_ind`
 #' @export
-heatmap_get_wa_ggplot_vals <- function(wa,
-                                       col_nms,
-                                       layer_ind = 1,
-                                       ...){
-
+heatmap_get_wa_ggplot_vals <- function(wa, col_nms, layer_ind = 1, ...) {
   # Extract the mapping position data used in the weight-at-age heatmap plot
   g0 <- plot_heatmap_weight_at_age(...)
   g1 <- ggplot_build(g0)
@@ -31,14 +27,15 @@ heatmap_get_wa_ggplot_vals <- function(wa,
 
   map_dat <- ggplot_map_pos_data[[layer_ind]] |>
     as_tibble() |>
-    transmute(fill_col = fill,
-              alpha_col = alpha,
-              age = as.numeric(x),
-              yr = y) |>
+    transmute(
+      fill_col = fill,
+      alpha_col = alpha,
+      age = as.numeric(x),
+      yr = y
+    ) |>
     # Offset the ages (in case they start at zero)
     mutate(age = ages[age]) |>
-    mutate(age = factor(as.numeric(age),
-                        levels = levels(g0$data$age)))
+    mutate(age = factor(as.numeric(age), levels = levels(g0$data$age)))
 
   map_dat
 }

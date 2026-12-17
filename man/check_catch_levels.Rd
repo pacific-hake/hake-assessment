@@ -25,7 +25,7 @@ successfully and \code{FALSE} otherwise
 Check that catch levels has been run
 }
 \details{
-Ensure that the \code{\link[=run_catch_levels]{run_catch_levels()}} function has been run successfully
+Ensure that the \code{\link[=run_ct_levels_default_hr]{run_ct_levels_default_hr()}} function has been run successfully
 by looking in to the catch levels directory and checking values in the
 forecast files
 }

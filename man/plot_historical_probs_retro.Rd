@@ -4,7 +4,7 @@
 \alias{plot_historical_probs_retro}
 \title{Make individual plots (or one overlaid) of historical probability calculations
 that uses retrospective runs (given we have them). Calls
-\code{make.historical.probs.plot()} for each retrospective}
+\code{plot_historical_probs()} for each retrospective}
 \usage{
 plot_historical_probs_retro(
   model,
@@ -29,7 +29,7 @@ plot_historical_probs_retro(
 \code{assessment-history-probs.csv}}
 
 \item{type}{One of \code{decline} or \code{bforty} as needed for
-\code{\link[=make.historical.probs.plot]{make.historical.probs.plot()}}}
+\code{\link[=plot_historical_probs]{plot_historical_probs()}}}
 
 \item{xLim}{Range of x (years) axis}
 
@@ -52,10 +52,10 @@ figure}
 
 \item{legend.text.model}{text to describe \code{model} in the legend}
 
-\item{...}{Arguments to pass to \code{\link[=make.historical.probs.plot]{make.historical.probs.plot()}}}
+\item{...}{Arguments to pass to \code{\link[=plot_historical_probs]{plot_historical_probs()}}}
 }
 \description{
 Make individual plots (or one overlaid) of historical probability calculations
 that uses retrospective runs (given we have them). Calls
-\code{make.historical.probs.plot()} for each retrospective
+\code{plot_historical_probs()} for each retrospective
 }

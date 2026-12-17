@@ -27,7 +27,7 @@ plot_fecundity(
 
 \item{leg_font_size}{The legend font size}
 
-\item{...}{Arguments passed to \code{\link[=plot_maturity]{plot_maturity()}}}
+\item{...}{Arguments passed to \code{\link[=plot_maturity_ogives]{plot_maturity_ogives()}}}
 
 \item{axis_title_font_size}{Size of the font for the X and Y axis labels}
 
