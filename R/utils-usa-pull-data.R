@@ -182,34 +182,7 @@ usa_pull_data <- function(
     uid = info[["username"]][["PacFIN"]],
     pw = info[["password"]][["PacFIN"]],
     sp = "PWHT"
-  ) |>
-    dplyr::filter(AGE_SEQUENCE_NUMBER %in% c(NA, 1, 3)) |>
-    dplyr::mutate(
-      FISH_WEIGHT = FISH_WEIGHT *
-        ifelse(
-          test = FISH_WEIGHT_UNITS %in% c("LBS", "P"),
-          yes = pound_to_gram,
-          no = 1
-        ),
-      FISH_WEIGHT = ifelse(FISH_WEIGHT == 0, NA, FISH_WEIGHT),
-      FISH_LENGTH = FISH_LENGTH *
-        ifelse(
-          test = FISH_LENGTH_UNITS %in% c("CM"),
-          yes = 10,
-          no = 1
-        ),
-      FISH_WEIGHT_UNITS = ifelse(
-        test = FISH_WEIGHT_UNITS %in% c("LBS", "P"),
-        yes = "G",
-        no = FISH_WEIGHT_UNITS
-      ),
-      FISH_LENGTH_UNITS = ifelse(
-        test = FISH_LENGTH_UNITS == "CM",
-        yes = "MM",
-        no = FISH_LENGTH_UNITS
-      )
-    ) |>
-    dplyr::filter((SAMPLE_YEAR >= start_year & SAMPLE_YEAR <= end_year))
+  )
   localsave(page, "page", save_dir)
 
   # Return the environment
