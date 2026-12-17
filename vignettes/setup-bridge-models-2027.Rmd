@@ -575,7 +575,7 @@ inputs[["dat"]][["CPUE"]] <- rbind(
   inputs[["dat"]][["CPUE"]] |> dplyr::filter(year < survey_net_correction_df |> dplyr::pull(year) |> min()),
   inputs[["dat"]][["CPUE"]] |> dplyr::filter(year >= survey_net_correction_df |> dplyr::pull(year) |> min() & index == -2),
   survey_net_correction_df |>
-    dplyr::mutate(month = 7, index = 2, obs = total, se_log = total.cv / 100) |>
+    dplyr::mutate(month = 7, index = 2, obs = total * 1000, se_log = total.cv / 100) |>
     dplyr::select(-total, -total.cv)
 ) |>
   dplyr::arrange(year)
@@ -615,7 +615,7 @@ inputs <- r4ss::SS_read(
 
 inputs[["ctl"]]$N_Block_Designs <- 1
 inputs[["ctl"]]$blocks_per_pattern <- 1
-inputs[["ctl"]]$Block_Design <- list(c(2017, 2025))
+inputs[["ctl"]]$Block_Design <- list(c(1995, 2015))
 inputs[["ctl"]]$Q_options$float <- 0
 inputs[["ctl"]]$Q_parms$PHASE[1] <- 1
 # Can not add a block to the added CV...
