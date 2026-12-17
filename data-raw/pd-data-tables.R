@@ -291,7 +291,7 @@ create_data_hake(
 )
 
 if (
-  file.exists(here::here("data-tables", "us-cp-age-proportions_old_exp.csv"))
+  file.exists(here::here("data-tables", "us-cp-age-proportions-old-exp.csv"))
 ) {
   create_data_hake(
     "us_cp_age_old_exp_df",
