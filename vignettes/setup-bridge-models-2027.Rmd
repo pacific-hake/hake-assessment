@@ -137,7 +137,6 @@ weight_at_age <- r4ss::SS_readwtatage(
 inputs[["wtatage"]] <- update_ss3_maturity(
   maturity = maturity_estimates_df |>
     dplyr::filter(
-      model == "Spatial + temperature",
       !is.na(p_mature),
       year <= current_yr - 2,
       doy == 278
@@ -543,7 +542,7 @@ survey_age_comps <- survey_age_proportions_df |> dplyr::filter(year %in% 2017:20
   )
 
 inputs <- r4ss::SS_read(
-  dir = fs::path(bridge_dir, "32-split-survey"),
+  dir = fs::path(bridge_dir, "60-add-survey-net-correction"),
   ss_new = FALSE,
   verbose = FALSE
 )
@@ -650,7 +649,7 @@ inputs[["dat"]][["CPUE"]] <- rbind(
   inputs[["dat"]][["CPUE"]],
   edna_index
 ) |>
-  dplyr::arrange(fleet, year)
+  dplyr::arrange(index, year)
 inputs[["dat"]][["len_info"]] <- cbind(
   inputs[["dat"]][["len_info"]],
   inputs[["dat"]][["len_info"]][2, ]
