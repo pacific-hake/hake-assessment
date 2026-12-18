@@ -280,9 +280,33 @@ r4ss::SS_write(
 )
 ```
 
-```{r add-catches, eval = FALSE}
+```{r rec-devs, eval = FALSE}
 r4ss::copy_SS_inputs(
   dir.old = fs::path(bridge_dir, "05-fix-fishery-comps-new-exp"),
+  dir.new = fs::path(bridge_dir, "06-rec-devs"),
+  overwrite = TRUE,
+  use_ss_new = FALSE,
+  verbose = FALSE,
+  recursive = TRUE
+)
+inputs <- r4ss::SS_read(
+  dir = fs::path(bridge_dir, "06-rec-devs"),
+  ss_new = FALSE,
+  verbose = FALSE
+)
+inputs[["ctl"]]$MainRdevYrLast <- current_yr - 1
+inputs[["ctl"]]$Fcast_recr_phase <- 5
+
+r4ss::SS_write(
+  inputs,
+  dir = fs::path(bridge_dir, "06-rec-devs"),
+  overwrite = TRUE
+)
+```
+
+```{r add-catches, eval = FALSE}
+r4ss::copy_SS_inputs(
+  dir.old = fs::path(bridge_dir, "06-rec-devs"),
   dir.new = fs::path(bridge_dir, "10-add-catches"),
   overwrite = TRUE,
   use_ss_new = FALSE,
@@ -524,32 +548,10 @@ r4ss::SS_write(
 )
 ```
 
-```{r rec-devs, eval = FALSE}
-r4ss::copy_SS_inputs(
-  dir.old = fs::path(bridge_dir, "50-add-fishery-ages"),
-  dir.new = fs::path(bridge_dir, "51-extend-rec-devs"),
-  overwrite = TRUE,
-  use_ss_new = FALSE,
-  verbose = FALSE,
-  recursive = TRUE
-)
-inputs <- r4ss::SS_read(
-  dir = fs::path(bridge_dir, "51-extend-rec-devs"),
-  ss_new = FALSE,
-  verbose = FALSE
-)
-inputs[["ctl"]]$MainRdevYrLast <- current_yr - 1
-
-r4ss::SS_write(
-  inputs,
-  dir = fs::path(bridge_dir, "51-extend-rec-devs"),
-  overwrite = TRUE
-)
-```
 
 ```{r update-survey-data, eval = FALSE}
 r4ss::copy_SS_inputs(
-  dir.old = fs::path(bridge_dir, "51-extend-rec-devs"),
+  dir.old = fs::path(bridge_dir, "50-add-fishery-ages"),
   dir.new = fs::path(bridge_dir, "60-add-survey-net-correction"),
   overwrite = TRUE,
   use_ss_new = FALSE,
