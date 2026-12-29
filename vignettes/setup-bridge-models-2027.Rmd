@@ -72,11 +72,48 @@ r4ss::copy_SS_inputs(
 )
 ```
 
+```{r fix-ss3-settings, eval = FALSE}
+r4ss::copy_SS_inputs(
+  dir.old = fs::path(bridge_dir, "00-update-ss3-exe"),
+  dir.new = fs::path(bridge_dir, "001-fix-ss3-settings"),
+  overwrite = TRUE,
+  use_ss_new = FALSE,
+  verbose = FALSE,
+  recursive = TRUE
+)
+inputs <- r4ss::SS_read(
+  dir = fs::path(bridge_dir, "001-fix-ss3-settings"),
+  ss_new = FALSE,
+  verbose = FALSE
+)
+# time-varying projection settings
+inputs[["start"]]$Compatibility <- 1
+inputs[["fore"]]$Bmark_years[1:2] <- c(2010, 0)
+
+inputs[["start"]]$depl_basis <- 6
+inputs[["fore"]]$ControlRuleMethod <- 3
+inputs[["fore"]]$Fcast_years <- data.frame(
+  MG_type = c(10, 11),
+  method = 1,
+  st_year = c(2021, 2021),
+  end_year = c(2026, 2026)
+)
+inputs[["fore"]]$HCR_anchor <- 1
+inputs[["fore"]]$ForeCatch <- NULL
+
+r4ss::SS_write(
+  inputlist = inputs,
+  dir = fs::path(bridge_dir, "001-fix-ss3-settings"),
+  overwrite = TRUE,
+  verbose = FALSE
+)
+```
+
 The updating of data goes through two cycles, first the old data is updated for each data type. Then once that is complete, the newest years of data are tacked on.
 
 ```{r fix-catches, eval = FALSE}
 r4ss::copy_SS_inputs(
-  dir.old = fs::path(bridge_dir, "00-update-ss3-exe"),
+  dir.old = fs::path(bridge_dir, "001-fix-ss3-settings"),
   dir.new = fs::path(bridge_dir, "01-fix-catches"),
   overwrite = TRUE,
   use_ss_new = FALSE,
@@ -125,6 +162,7 @@ write_wtatage_file(
   ),
   maturity = maturity_estimates_df |>
     dplyr::filter(doy == 278, year <= current_yr - 2) |>
+    dplyr::mutate(p_mature = dplyr::if_else(age == 0, 0, p_mature)) |>
     # average maturity-at-age across years
     dplyr::summarize(p_mature = mean(p_mature), .by = c(age)) |>
     dplyr::pull(p_mature)
@@ -140,7 +178,8 @@ inputs[["wtatage"]] <- update_ss3_maturity(
       !is.na(p_mature),
       year <= current_yr - 2,
       doy == 278
-    ),
+    ) |>
+    dplyr::mutate(p_mature = dplyr::if_else(age == 0, 0, p_mature)),
   weight_at_age = weight_at_age
 )
 inputs[["par"]] <- NULL
@@ -354,6 +393,7 @@ write_wtatage_file(
   ),
   maturity = maturity_estimates_df |>
     dplyr::filter(doy == 278) |>
+    dplyr::mutate(p_mature = dplyr::if_else(age == 0, 0, p_mature)) |>
     dplyr::summarize(p_mature = mean(p_mature), .by = c(age)) |>
     dplyr::pull(p_mature)
 )
@@ -366,7 +406,8 @@ inputs[["wtatage"]] <- update_ss3_maturity(
   maturity = maturity_estimates_df |>
     dplyr::filter(
       doy == 278
-    ),
+    ) |>
+    dplyr::mutate(p_mature = dplyr::if_else(age == 0, 0, p_mature)),
   weight_at_age = weight_at_age
 )
 inputs[["par"]] <- NULL
@@ -617,16 +658,16 @@ inputs <- r4ss::SS_read(
 
 inputs[["ctl"]]$N_Block_Designs <- 1
 inputs[["ctl"]]$blocks_per_pattern <- 1
-inputs[["ctl"]]$Block_Design <- list(c(1995, 2015))
+inputs[["ctl"]]$Block_Design <- list(c(2017, 2025))
 inputs[["ctl"]]$Q_options$float <- 0
 inputs[["ctl"]]$Q_parms$PHASE[1] <- 1
 # Can not add a block to the added CV...
 inputs[["ctl"]]$Q_parms$Block[1] <- 1
 inputs[["ctl"]]$Q_parms$Block_Fxn[1] <- 2
 inputs[["ctl"]]$Q_parms_tv <- inputs[["ctl"]]$Q_parms[1, 1:7]
-inputs[["ctl"]]$age_selex_parms$Block[25:28] <- 1
-inputs[["ctl"]]$age_selex_parms$Block_Fxn[25:28] <- 2
-selex_tv <- inputs[["ctl"]]$age_selex_parms[25:28, 1:7]
+inputs[["ctl"]]$age_selex_parms$Block[25] <- 1
+inputs[["ctl"]]$age_selex_parms$Block_Fxn[25] <- 2
+selex_tv <- inputs[["ctl"]]$age_selex_parms[25, 1:7]
 inputs[["ctl"]]$age_selex_parms_tv <- dplyr::bind_rows(
   inputs[["ctl"]]$age_selex_parms_tv,
   selex_tv
