@@ -124,7 +124,7 @@ r4ss::copy_SS_inputs(
 fix_catches_dat <- update_ss3_catch(
   file_ss3 = fs::path(bridge_dir, "01-fix-catches", "hake_data.ss")
 )
-fix_catches_dat[["endyr"]] <- current_yr - 2
+fix_catches_dat[["endyr"]] <- current_yr - 3
 fix_catches_dat[["catch"]] <- dplyr::filter(
   fix_catches_dat[["catch"]],
   year <= fix_catches_dat[["endyr"]]
@@ -158,10 +158,10 @@ inputs <- r4ss::SS_read(
 write_wtatage_file(
   file = fs::path(bridge_dir, "02-fix-weight-at-age", "wtatage.ss"),
   data = pad_weight_at_age(
-    dplyr::filter(weight_at_age_estimates_df, year <= current_yr - 2)
+    dplyr::filter(weight_at_age_estimates_df, year <= current_yr - 3)
   ),
   maturity = maturity_estimates_df |>
-    dplyr::filter(doy == 278, year <= current_yr - 2) |>
+    dplyr::filter(doy == 278, year <= current_yr - 3) |>
     dplyr::mutate(p_mature = dplyr::if_else(age == 0, 0, p_mature)) |>
     # average maturity-at-age across years
     dplyr::summarize(p_mature = mean(p_mature), .by = c(age)) |>
@@ -176,7 +176,7 @@ inputs[["wtatage"]] <- update_ss3_maturity(
   maturity = maturity_estimates_df |>
     dplyr::filter(
       !is.na(p_mature),
-      year <= current_yr - 2,
+      year <= current_yr - 3,
       doy == 278
     ) |>
     dplyr::mutate(p_mature = dplyr::if_else(age == 0, 0, p_mature)),
@@ -259,7 +259,7 @@ colnames(fishery_age_composition) <- colnames(inputs[["dat"]][["agecomp"]])
 inputs[["dat"]][["agecomp"]] <- dplyr::bind_rows(
   dplyr::filter(
     inputs[["dat"]][["agecomp"]],
-    !(fleet == 1 & year %in% 2008:2025)
+    !(fleet == 1 & year %in% 2008:2024)
   ),
   fishery_age_composition |>
     dplyr::filter(year < current_yr - 1, year %in% 2008:2024)
@@ -389,7 +389,7 @@ inputs <- r4ss::SS_read(
 write_wtatage_file(
   file = fs::path(bridge_dir, "20-add-weight-at-age", "wtatage.ss"),
   data = pad_weight_at_age(
-    dplyr::filter(weight_at_age_estimates_df, year <= current_yr - 2)
+    dplyr::filter(weight_at_age_estimates_df, year <= current_yr - 1)
   ),
   maturity = maturity_estimates_df |>
     dplyr::filter(doy == 278) |>
